@@ -1,0 +1,267 @@
+{
+  "meta": {
+    "exam": "AWS SAA-C03",
+    "start_date": "2026-04-11",
+    "target_date": "2026-04-25",
+    "total_days": 14,
+    "learner_background": "Webエンジニア"
+  },
+  "days": [
+    {
+      "day": 1,
+      "date": "2026-04-11",
+      "theme": "AWS基礎 + コンピューティング",
+      "chapters": ["序章", "第1章"],
+      "topics": [
+        { "id": "0", "name": "AWSクラウド入門（序章）", "priority": "medium", "status": "completed", "note": "チャットで解説済み" },
+        { "id": "1.1", "name": "Amazon EC2", "priority": "high", "status": "completed", "note": "チャットで解説済み。購入オプション・インスタンスタイプ・ストレージ・SG" },
+        { "id": "1.2", "name": "Amazon EC2 Auto Scaling", "priority": "high", "status": "completed", "note": "HTMLにまとめ済み。動的/予測/スケジュールの3方式" },
+        { "id": "1.3", "name": "AWS Elastic Beanstalk", "priority": "medium", "status": "completed", "note": "HTMLにまとめ済み" },
+        { "id": "1.4", "name": "AWS Outposts", "priority": "medium", "status": "completed", "note": "HTMLにまとめ済み" },
+        { "id": "1.5", "name": "AWS Batch", "priority": "medium", "status": "completed", "note": "HTMLにまとめ済み" },
+        { "id": "1.6", "name": "AWS Lambda", "priority": "high", "status": "completed", "note": "HTMLにまとめ済み。サーバーレス・イベント駆動・15分上限" },
+        { "id": "1.7", "name": "その他のコンピューティングサービス", "priority": "medium", "status": "completed", "note": "HTMLにまとめ済み。Lightsail/AppRunner/Wavelength/LocalZones" }
+      ],
+      "status": "completed",
+      "completed_at": "2026-04-11"
+    },
+    {
+      "day": 2,
+      "date": "2026-04-12",
+      "theme": "ストレージ",
+      "chapters": ["第2章"],
+      "topics": [
+        { "id": "2.1", "name": "Amazon S3", "priority": "high", "status": "completed", "note": "ストレージクラス7種・ライフサイクル・アクセス制御・Transfer Acceleration・レプリケーション・暗号化をHTMLにまとめ済み" },
+        { "id": "2.2", "name": "Amazon EBS", "priority": "high", "status": "completed", "note": "ボリュームタイプ6種（gp3推奨・io2マルチアタッチ）・スナップショット・暗号化をHTMLにまとめ済み" },
+        { "id": "2.3", "name": "Amazon EFS", "priority": "high", "status": "completed", "note": "EBSとの違い（共有FS・Linux専用）・ストレージクラス・パフォーマンスモードをHTMLにまとめ済み" },
+        { "id": "2.4", "name": "Amazon FSx", "priority": "medium", "status": "completed", "note": "4種類（Windows/Lustre/ONTAP/OpenZFS）をHTMLにまとめ済み" },
+        { "id": "2.5", "name": "AWS Backup", "priority": "medium", "status": "completed", "note": "一元管理・クロスリージョン・Organizations連携をHTMLにまとめ済み" },
+        { "id": "2.6", "name": "AWS Storage Gateway", "priority": "medium", "status": "completed", "note": "4種類（S3 File/FSx File/Volume/Tape）をHTMLにまとめ済み" }
+      ],
+      "status": "completed",
+      "completed_at": "2026-04-12"
+    },
+    {
+      "day": 3,
+      "date": "2026-04-17",
+      "theme": "ネットワーク",
+      "chapters": ["第3章"],
+      "topics": [
+        { "id": "3.1", "name": "Amazon VPC", "priority": "high", "status": "completed", "note": "VPC構成・SG vs NACL・VPCピアリング/TGW/VPN/DirectConnect・VPCエンドポイント（ゲートウェイ/インターフェース型）をHTMLにまとめ済み" },
+        { "id": "3.2", "name": "Amazon ELB", "priority": "high", "status": "completed", "note": "ALB/NLB/CLBの3種類比較・パスベースルーティング・スティッキーセッション・ヘルスチェックをHTMLにまとめ済み" },
+        { "id": "3.3", "name": "Amazon Route 53", "priority": "high", "status": "completed", "note": "レコードタイプ・Aliasレコード・7種ルーティングポリシー・ヘルスチェックをHTMLにまとめ済み" },
+        { "id": "3.4", "name": "Amazon CloudFront / AWS Global Accelerator", "priority": "high", "status": "completed", "note": "CloudFrontオリジン種類・OAC・WAF連携・署名付きURL・Global Acceleratorとの比較（キャッシュあり/なし・固定IP・TCP/UDP）をHTMLにまとめ済み" }
+      ],
+      "status": "completed",
+      "completed_at": "2026-04-17"
+    },
+    {
+      "day": 4,
+      "date": "2026-04-14",
+      "theme": "データベース",
+      "chapters": ["第4章"],
+      "topics": [
+        { "id": "4.1", "name": "Amazon RDS", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "4.2", "name": "Amazon Aurora", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "4.3", "name": "Amazon DynamoDB", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "4.4", "name": "Amazon ElastiCache", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "4.5", "name": "その他のデータベースサービス", "priority": "medium", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    },
+    {
+      "day": 5,
+      "date": "2026-04-15",
+      "theme": "セキュリティ・IAM",
+      "chapters": ["第5章"],
+      "topics": [
+        { "id": "5.1", "name": "AWS IAM", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "5.2", "name": "AWS IAM Identity Center (SSO)", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "5.3", "name": "AWS Directory Service", "priority": "low", "status": "not_started", "note": "" },
+        { "id": "5.4", "name": "Amazon Cognito", "priority": "low", "status": "not_started", "note": "" },
+        { "id": "5.5", "name": "AWS WAF", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "5.6", "name": "AWS Shield", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "5.7", "name": "AWS Certificate Manager (ACM)", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "5.8", "name": "AWS KMS", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "5.9", "name": "Amazon Macie", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "5.10", "name": "AWS Secrets Manager", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "5.11", "name": "Amazon GuardDuty", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "5.12", "name": "Amazon Inspector", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "5.13", "name": "その他のセキュリティサービス", "priority": "low", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    },
+    {
+      "day": 6,
+      "date": "2026-04-16",
+      "theme": "アプリケーション統合 + アナリティクス",
+      "chapters": ["第6章", "第7章"],
+      "topics": [
+        { "id": "6.1", "name": "Amazon SQS", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "6.2", "name": "Amazon SNS", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "6.3", "name": "Amazon EventBridge", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "6.4", "name": "AWS Step Functions", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "6.5", "name": "Amazon MQ", "priority": "low", "status": "not_started", "note": "" },
+        { "id": "6.6", "name": "Amazon AppFlow", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "7.1", "name": "Amazon Kinesis", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "7.2", "name": "AWS Glue", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "7.3", "name": "Amazon Athena", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "7.4", "name": "Amazon Redshift", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "7.5", "name": "Amazon QuickSight", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "7.6", "name": "Amazon OpenSearch Service", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "7.7", "name": "AWS Lake Formation", "priority": "low", "status": "not_started", "note": "" },
+        { "id": "7.8", "name": "Amazon EMR", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "7.9", "name": "その他のアナリティクスサービス", "priority": "low", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    },
+    {
+      "day": 7,
+      "date": "2026-04-17",
+      "theme": "管理・モニタリング + コンテナ + その他サービス",
+      "chapters": ["第8章", "第9章", "第10章"],
+      "topics": [
+        { "id": "8.1", "name": "Amazon CloudWatch", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "8.2", "name": "AWS CloudTrail", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "8.3", "name": "AWS CloudFormation", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "8.4", "name": "AWS Systems Manager", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "8.5", "name": "AWS Organizations", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "8.6", "name": "AWS Trusted Advisor", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "8.7", "name": "AWS Config", "priority": "medium", "status": "not_started", "note": "" },
+        { "id": "8.8", "name": "その他の管理・モニタリングサービス", "priority": "low", "status": "not_started", "note": "" },
+        { "id": "9.1", "name": "Amazon ECS", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "9.2", "name": "Amazon EKS", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "9.3", "name": "AWS Fargate", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "9.4", "name": "Amazon ECR", "priority": "low", "status": "not_started", "note": "" },
+        { "id": "10.1", "name": "Amazon API Gateway", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "10.x", "name": "その他AWSサービス（ML/コスト/移行）", "priority": "medium", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    },
+    {
+      "day": 8,
+      "date": "2026-04-18",
+      "theme": "第1分野: セキュアなアーキテクチャの設計",
+      "chapters": ["第11章"],
+      "topics": [
+        { "id": "11.1", "name": "アクセス制御", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "11.2", "name": "データ保護", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "11.3", "name": "多層防御", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "11.4", "name": "責任共有モデル", "priority": "high", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    },
+    {
+      "day": 9,
+      "date": "2026-04-19",
+      "theme": "第2分野: 弾力性に優れたアーキテクチャの設計",
+      "chapters": ["第12章"],
+      "topics": [
+        { "id": "12.1", "name": "スケーリング", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "12.2", "name": "疎結合", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "12.3", "name": "サーバーレステクノロジ", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "12.4", "name": "イベント駆動型アーキテクチャ", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "12.5", "name": "高可用性と耐障害性", "priority": "high", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    },
+    {
+      "day": 10,
+      "date": "2026-04-20",
+      "theme": "第3分野: 高パフォーマンスなアーキテクチャの設計",
+      "chapters": ["第13章"],
+      "topics": [
+        { "id": "13.1", "name": "ストレージとパフォーマンス", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "13.2", "name": "コンピューティングとパフォーマンス", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "13.3", "name": "データベースとパフォーマンス", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "13.4", "name": "ネットワークアーキテクチャ", "priority": "high", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    },
+    {
+      "day": 11,
+      "date": "2026-04-21",
+      "theme": "第4分野: コストを最適化したアーキテクチャの設計",
+      "chapters": ["第14章"],
+      "topics": [
+        { "id": "14.1", "name": "コスト管理", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "14.2", "name": "ストレージとコスト最適化", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "14.3", "name": "コンピューティングとコスト最適化", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "14.4", "name": "データベースとコスト最適化", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "14.5", "name": "その他のコスト削減策", "priority": "medium", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    },
+    {
+      "day": 12,
+      "date": "2026-04-22",
+      "theme": "弱点補強 + 確認問題演習",
+      "chapters": ["各章確認問題"],
+      "topics": [
+        { "id": "review-1", "name": "コンピューティング・ストレージ確認問題", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "review-2", "name": "ネットワーク・DB確認問題", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "review-3", "name": "セキュリティ・統合・アナリティクス確認問題", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "review-4", "name": "弱点トピックの再学習", "priority": "high", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    },
+    {
+      "day": 13,
+      "date": "2026-04-23",
+      "theme": "模擬問題 + 総復習",
+      "chapters": ["模擬試験"],
+      "topics": [
+        { "id": "mock-1", "name": "模擬問題セット1（65問）", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "mock-review", "name": "模擬問題の解説確認・弱点整理", "priority": "high", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    },
+    {
+      "day": 14,
+      "date": "2026-04-24",
+      "theme": "最終確認・総まとめ",
+      "chapters": ["全範囲"],
+      "topics": [
+        { "id": "final-1", "name": "重要サービス一覧の最終確認", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "final-2", "name": "★★★サービスの特徴・ユースケース確認", "priority": "high", "status": "not_started", "note": "" },
+        { "id": "final-3", "name": "試験当日の準備確認", "priority": "medium", "status": "not_started", "note": "" }
+      ],
+      "status": "not_started",
+      "completed_at": null
+    }
+  ],
+  "weak_points": [],
+  "session_log": [
+    {
+      "date": "2026-04-11",
+      "day": 1,
+      "covered": ["序章", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7"],
+      "note": "序章・1.1はチャットで詳細解説。1.2〜1.7はHTMLノートにまとめ。HTMLファイルとreadingテキストの生成ルールを確立した初回セッション。",
+      "next_start": "Day 2 — ストレージ（2.1 Amazon S3から）"
+    },
+    {
+      "date": "2026-04-12",
+      "day": 2,
+      "covered": ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6"],
+      "note": "全6トピックをHTMLノート（day02.html）と読み上げテキスト（day02.txt）にまとめ。S3ストレージクラス7種・EBS/EFS/FSxの比較・Storage Gateway 4種が重点。day01.htmlにブラウザ上での編集・ファイル保存機能を追加（day02.htmlにも同機能を搭載）。day01.htmlのEC2セクションにプレイスメントグループ（クラスター/スプレッド/パーティション）を追記。",
+      "next_start": "Day 3 — ネットワーク（3.1 Amazon VPCから）"
+    },
+    {
+      "date": "2026-04-17",
+      "day": 3,
+      "covered": ["3.1", "3.2", "3.3", "3.4"],
+      "note": "全4トピックをHTMLノート（day03.html）と読み上げテキスト（day03.txt）にまとめ。VPC構成・SG vs NACL・接続方式4種・ALB/NLBの使い分け・Route 53ルーティング7種・CloudFront vs Global Acceleratorの比較が重点。",
+      "next_start": "Day 4 — データベース（4.1 Amazon RDSから）"
+    }
+  ]
+}

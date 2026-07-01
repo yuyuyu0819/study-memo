@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 1 — AWS基礎 + コンピューティング | AWS SAA-C03</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3347;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --green: #3ecf7a;
+      --yellow: #f5c842;
+      --red: #f76464;
+      --text: #e2e8f0;
+      --text-muted: #8892a4;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge-day {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .header-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .header-date {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ===== NAV BUTTONS ===== */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 32px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(79,142,247,0.08);
+    }
+
+    .nav-btn.disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .toc-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: color 0.18s;
+    }
+    .toc-btn:hover { color: var(--text); }
+
+    /* ===== MAIN LAYOUT ===== */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
+
+    /* ===== TOC ===== */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 40px;
+    }
+
+    .toc-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .toc ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 0;
+      transition: color 0.15s;
+    }
+
+    .toc a:hover { color: var(--accent); }
+
+    .toc a::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .toc a:hover::before { background: var(--accent); }
+
+    /* ===== SECTIONS ===== */
+    section {
+      margin-bottom: 56px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-num {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3::before {
+      content: '';
+      width: 3px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 2px;
+      display: block;
+    }
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* ===== TABLES ===== */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead tr {
+      background: var(--surface2);
+    }
+
+    th {
+      padding: 10px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    /* ===== CODE ===== */
+    pre {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #a8d8a8;
+      margin: 16px 0;
+    }
+
+    code {
+      background: rgba(79,142,247,0.12);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Cascadia Code', monospace;
+      font-size: 13px;
+    }
+
+    /* ===== CALLOUTS ===== */
+    .callout {
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin: 20px 0;
+      display: flex;
+      gap: 12px;
+      font-size: 14px;
+      border: 1px solid;
+    }
+
+    .callout-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .callout-body strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .callout.tip {
+      background: rgba(62,207,122,0.07);
+      border-color: rgba(62,207,122,0.3);
+      color: #b5f5d0;
+    }
+
+    .callout.warn {
+      background: rgba(245,200,66,0.07);
+      border-color: rgba(245,200,66,0.3);
+      color: #fce9a0;
+    }
+
+    .callout.info {
+      background: rgba(79,142,247,0.07);
+      border-color: rgba(79,142,247,0.3);
+      color: #b3ceff;
+    }
+
+    /* ===== CARDS ===== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      transition: border-color 0.18s;
+    }
+
+    .card:hover { border-color: var(--accent); }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .card-body {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ===== STARS ===== */
+    .stars { color: var(--yellow); font-size: 13px; }
+
+    /* ===== DISCOUNT BADGE ===== */
+    .discount {
+      display: inline-block;
+      background: rgba(62,207,122,0.15);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* ===== KEY TERM / TOOLTIP ===== */
+    .key {
+      border-bottom: 2px dotted var(--accent2);
+      color: var(--text);
+      cursor: help;
+      position: relative;
+    }
+
+    .tooltip-wrap {
+      position: relative;
+      display: inline;
+    }
+
+    .tooltip-wrap .tooltip-text {
+      visibility: hidden;
+      opacity: 0;
+      background: #2e3347;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent2);
+      width: 280px;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      transition: opacity 0.18s;
+      pointer-events: none;
+      font-weight: normal;
+    }
+
+    .tooltip-wrap .tooltip-text::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: var(--accent2);
+    }
+
+    .tooltip-wrap:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .tooltip-trigger {
+      border-bottom: 2px dotted var(--accent2);
+      color: var(--text);
+      cursor: help;
+      font-weight: 600;
+    }
+
+    /* ===== COMPARISON ===== */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .compare-card h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .compare-card li::before { content: '• '; color: var(--accent); }
+
+    /* ===== FOOTER NAV ===== */
+    .footer-nav {
+      border-top: 1px solid var(--border);
+      padding: 32px 32px 0;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 32px;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      width: 7.1%; /* 1/14 */
+      transition: width 0.4s;
+    }
+
+    /* ===== TOPIC PILLS ===== */
+    .topic-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .topic-pill {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+
+    .topic-pill.done {
+      background: rgba(62,207,122,0.1);
+      border-color: rgba(62,207,122,0.3);
+      color: var(--green);
+    }
+
+    /* ===== EDIT MODE ===== */
+    .edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .edit-btn.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(62,207,122,0.1);
+    }
+
+    body.edit-mode [data-editable] {
+      outline: 1px dashed rgba(79,142,247,0.4);
+      border-radius: 4px;
+      cursor: text;
+      min-height: 1em;
+    }
+    body.edit-mode [data-editable]:hover {
+      outline-color: var(--accent);
+      background: rgba(79,142,247,0.05);
+    }
+    body.edit-mode [data-editable]:focus {
+      outline: 2px solid var(--accent);
+      background: rgba(79,142,247,0.08);
+    }
+
+    .edit-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 999;
+    }
+    .edit-toast.show { opacity: 1; }
+  </style>
+</head>
+<body class="">
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <span class="badge-day">Day 1</span>
+    <span class="header-title">AWS基礎 + コンピューティング</span>
+  </div>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span class="header-date">2026-04-11</span>
+    <button class="edit-btn" id="editToggle" onclick="toggleEditMode()"> 編集<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> 編集</button>
+    <button class="edit-btn" id="saveFileBtn" onclick="saveToFile()" title="HTMLファイルに上書き保存" style="border-color: rgba(79,142,247,0.5); color: var(--accent);">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+      ファイル保存
+    </button>
+    <button class="edit-btn" onclick="resetEdits()" title="保存した編集をリセット" style="font-size:11px; padding:5px 10px;">
+      リセット
+    </button>
+  </div>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap">
+  <div class="progress-label">学習進捗 — Day 1 / 14</div>
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+</div>
+
+<!-- TOP NAV -->
+<div class="nav-bar">
+  <a class="nav-btn disabled">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    前の授業
+  </a>
+  <span style="font-size:13px; color: var(--text-muted);">Week 1 — サービス別対策</span>
+  <a href="day02.html" class="nav-btn">
+    次の授業
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </a>
+</div>
+
+<!-- MAIN -->
+<main class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-title">今日の内容</div>
+    <ul>
+      <li><a href="#intro">序章 — AWSクラウド入門</a></li>
+      <li><a href="#ec2">1.1 Amazon EC2</a></li>
+      <li><a href="#autoscaling">1.2 EC2 Auto Scaling</a></li>
+      <li><a href="#beanstalk">1.3 AWS Elastic Beanstalk</a></li>
+      <li><a href="#outposts">1.4 AWS Outposts</a></li>
+      <li><a href="#batch">1.5 AWS Batch</a></li>
+      <li><a href="#lambda">1.6 AWS Lambda</a></li>
+      <li><a href="#others">1.7 その他コンピューティング</a></li>
+    </ul>
+  </div>
+
+  <!-- TOPIC PILLS -->
+  <div class="topic-list">
+    <span class="topic-pill done">序章: クラウド入門 ✓</span>
+    <span class="topic-pill done">1.1 EC2 ✓</span>
+    <span class="topic-pill">1.2 Auto Scaling</span>
+    <span class="topic-pill">1.3 Elastic Beanstalk</span>
+    <span class="topic-pill">1.4 Outposts</span>
+    <span class="topic-pill">1.5 Batch</span>
+    <span class="topic-pill">1.6 Lambda</span>
+    <span class="topic-pill">1.7 その他</span>
+  </div>
+
+  <!-- ===== 序章 ===== -->
+  <section id="intro">
+    <div class="section-header">
+      <span class="section-num">序章</span>
+      <h2>AWSクラウド入門</h2>
+    </div>
+
+    <h3>クラウドとは</h3>
+    <p data-editable="0">インターネット経由でサーバー・ストレージ・DBなどのITリソースを<strong>必要なときに必要な分だけ</strong>使える仕組み。</p>
+
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4 style="color: var(--text-muted);">オンプレミス</h4>
+        <ul>
+          <li>初期費用が高い</li>
+          <li>スケールに時間とコストがかかる</li>
+          <li>ハードウェア管理は自社責任</li>
+          <li>前払い・固定費用</li>
+        </ul>
+      </div>
+      <div class="compare-card" style="border-color: rgba(79,142,247,0.3);">
+        <h4 style="color: var(--accent);">AWS（クラウド）</h4>
+        <ul>
+          <li>初期費用ほぼゼロ</li>
+          <li>数分でスケール可能</li>
+          <li>AWSが物理層を管理</li>
+          <li>使った分だけ従量課金</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>リージョン / アベイラビリティゾーン（AZ）</h3>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">リージョン</div>
+        <div class="card-body" data-editable="1">地理的な場所（東京、バージニアなど）。現在<strong>30以上</strong>存在。サービスによってはリージョンを選んで使う。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">アベイラビリティゾーン（AZ）</div>
+        <div class="card-body" data-editable="2">リージョン内の独立したデータセンター群。1リージョンに通常<strong>3〜4個</strong>。AZをまたぐと高可用性を実現できる。</div>
+      </div>
+    </div>
+
+    <pre>リージョン（東京: ap-northeast-1）
+├── AZ-a （ap-northeast-1a）
+├── AZ-c （ap-northeast-1c）
+└── AZ-d （ap-northeast-1d）</pre>
+
+    <h3>責任共有モデル</h3>
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body" data-editable="3">
+        <strong>試験頻出！</strong>
+        「誰が何の責任を持つか」を問う問題が必ず出る。
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>責任者</th>
+            <th>担当範囲</th>
+            <th>具体例</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-editable="4"><strong>AWS</strong></td>
+            <td data-editable="5">クラウドの<em>セキュリティ</em></td>
+            <td data-editable="6">物理ハードウェア、データセンター、ネットワーク基盤、ハイパーバイザー</td>
+          </tr>
+          <tr>
+            <td data-editable="7"><strong>ユーザー</strong></td>
+            <td data-editable="8">クラウドの中での<em>セキュリティ</em></td>
+            <td data-editable="9">OS設定、アプリケーション、データ、IAM設定、ファイアウォール設定</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== EC2 ===== -->
+  <section id="ec2">
+    <div class="section-header">
+      <span class="section-num">1.1</span>
+      <h2>Amazon EC2 <span class="stars">★★★</span></h2>
+    </div>
+
+    <p data-editable="10">クラウド上の<strong>仮想サーバー</strong>サービス。インスタンスタイプ・購入オプション・ストレージの3つが最重要。</p>
+
+    <h3>インスタンスタイプ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ファミリー</th><th>特徴</th><th>代表例</th><th>ユースケース</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-editable="11"><strong>汎用</strong></td><td data-editable="12">CPU・メモリのバランス</td><td data-editable="13">t3, m6i</td><td data-editable="14">Webサーバー、開発環境</td></tr>
+          <tr><td data-editable="15"><strong>コンピューティング最適化</strong></td><td data-editable="16">CPU特化</td><td data-editable="17">c6i</td><td data-editable="18">バッチ処理、ゲームサーバー</td></tr>
+          <tr><td data-editable="19"><strong>メモリ最適化</strong></td><td data-editable="20">メモリ特化</td><td data-editable="21">r6i, x2i</td><td data-editable="22">インメモリDB、RDS</td></tr>
+          <tr><td data-editable="23"><strong>ストレージ最適化</strong></td><td data-editable="24">I/O特化</td><td data-editable="25">i3, d3</td><td data-editable="26">NoSQL、データウェアハウス</td></tr>
+          <tr><td data-editable="27"><strong>高速コンピューティング</strong></td><td data-editable="28">GPU搭載</td><td data-editable="29">p3, g4</td><td data-editable="30"><span class="tooltip-wrap"><span class="tooltip-trigger">ML</span><span class="tooltip-text">Machine Learning（機械学習）の略。大量のデータからパターンを学習し、予測や分類を行う技術。GPU（グラフィック処理チップ）は並列計算が得意なため、ML処理に適している。</span></span>、動画変換</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>購入オプション</h3>
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body" data-editable="31"><strong>最頻出トピック！</strong> コスト最適化問題で必ず問われる。</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>オプション</th><th>特徴</th><th>割引</th><th>適したケース</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-editable="32"><strong>オンデマンド</strong></td>
+            <td data-editable="33">使った分だけ課金</td>
+            <td data-editable="34">—</td>
+            <td data-editable="35">短期・予測不能な負荷</td>
+          </tr>
+          <tr>
+            <td data-editable="36"><strong>リザーブドインスタンス (RI)</strong></td>
+            <td data-editable="37">1年 or 3年契約</td>
+            <td data-editable="38"><span class="discount">最大72%OFF</span></td>
+            <td data-editable="39">常時稼働する本番サーバー</td>
+          </tr>
+          <tr>
+            <td data-editable="40"><strong>Savings Plans</strong></td>
+            <td data-editable="41">使用量をコミット（金額の枠で予約）。インスタンスタイプ変更可。RIと比較して必要な指定項目が緩い<br></td>
+            <td data-editable="42"><span class="discount">最大72%OFF</span></td>
+            <td data-editable="43">柔軟なRI、Lambdaにも適用可</td>
+          </tr>
+          <tr>
+            <td data-editable="44"><strong>スポットインスタンス</strong></td>
+            <td data-editable="45">AWSの余剰リソースを競り落とす。中断あり</td>
+            <td data-editable="46"><span class="discount">最大90%OFF</span></td>
+            <td data-editable="47">中断可能なバッチ、CI/CD</td>
+          </tr>
+          <tr>
+            <td data-editable="48"><strong>Dedicated Host</strong></td>
+            <td data-editable="49">物理サーバーを専有</td>
+            <td data-editable="50">—</td>
+            <td data-editable="51">ライセンス持込(BYOL)、コンプライアンス</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="52">
+        <strong>試験の選び方</strong>
+        <ul style="list-style:none; margin-top:6px; display:flex; flex-direction:column; gap:4px; font-size:13px;">
+          <li>・「コスト最小化 + 中断してもよい」→ <strong>スポット</strong></li>
+          <li>・「24時間365日稼働する定常負荷」→ <strong>RI</strong></li>
+          <li>・「ライセンス持込 / 規制対応」→ <strong>Dedicated Host</strong></li>
+          <li>・「突発的な負荷増加への対応」→ <strong>オンデマンド</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>ストレージ</h3>
+    <div class="compare-grid">
+      <div class="compare-card" style="border-color: rgba(79,142,247,0.3);">
+        <h4 style="color: var(--accent);">EBS（Elastic Block Store）</h4>
+        <ul>
+          <li>ネットワーク越しにアタッチ</li>
+          <li>EC2を停止してもデータ保持</li>
+          <li>1つのEC2に1つ（基本）</li>
+        </ul>
+      </div>
+      <div class="compare-card" style="border-color: rgba(247,100,100,0.3);">
+        <h4 style="color: var(--red);">インスタンスストア</h4>
+        <ul>
+          <li>EC2に物理接続</li>
+          <li>EC2停止でデータ消える（一時的）</li>
+          <li>高速I/Oが必要な一時データ向け</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>AMI（Amazon Machine Image）</h3>
+    <p data-editable="53">EC2を起動するためのテンプレート（OS + ソフトウェア構成）。カスタムAMIを作れば<strong>同じ構成のサーバーを量産できる</strong>。Auto Scalingと組み合わせて使う。</p>
+
+    <h3>セキュリティグループ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>設定</th><th>デフォルト</th><th>補足</th></tr></thead>
+        <tbody>
+          <tr><td data-editable="54">インバウンド（外→EC2）</td><td data-editable="55">全拒否</td><td data-editable="56">必要なポートだけ許可する</td></tr>
+          <tr><td data-editable="57">アウトバウンド（EC2→外）</td><td data-editable="58">全許可</td><td data-editable="59">制限する場合は明示的に設定</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body" data-editable="60">
+        <strong>ステートフル</strong>：インバウンドを許可すると、その応答トラフィックは自動的に許可される。<br>
+        対して <span class="tooltip-wrap"><span class="tooltip-trigger">NACL</span><span class="tooltip-text">Network Access Control List の略。VPCのサブネット単位で通信を制御するファイアウォール。セキュリティグループとの違いは「ステートレス」なこと。つまり、インバウンドを許可しても、その応答（アウトバウンド）は別途明示的に許可する必要がある。Day 3のネットワーク回で詳しく学ぶ。</span></span> はサブネットレベルで通信を制御する別のファイアウォールで、<strong>ステートレス</strong>（往路と復路を個別に設定する必要がある）。セキュリティグループとは別物なので混同しないこと。
+      </div>
+    </div>
+
+    <h3>構成イメージ</h3>
+    <pre>インターネット
+     ↓
+[セキュリティグループ]（ポート80/443を許可）
+     ↓
+[EC2インスタンス]（AMIから起動 / インスタンスタイプ選択）
+     ├── EBS（永続ストレージ）
+     └── インスタンスストア（一時ストレージ）</pre>
+
+    <h3>プレイスメントグループ</h3>
+    <p data-editable="61">複数のEC2インスタンスを<strong>物理的にどこに配置するか</strong>を制御する機能。ネットワーク性能・可用性・耐障害性のいずれを優先するかで3種類から選ぶ。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>種類</th><th>配置の考え方</th><th>ネットワーク</th><th>耐障害性</th><th>ユースケース</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-editable="62"><strong>クラスター</strong><br><span style="font-size:12px; color:var(--text-muted);">Cluster</span></td>
+            <td data-editable="63">同一AZの同一ラック付近に密集配置</td>
+            <td data-editable="64"><span class="discount">最高速（低レイテンシ）</span></td>
+            <td data-editable="65">低（ラック障害で全滅リスク）</td>
+            <td data-editable="66">HPC・機械学習・低レイテンシが必須のシステム</td>
+          </tr>
+          <tr>
+            <td data-editable="67"><strong>スプレッド</strong><br><span style="font-size:12px; color:var(--text-muted);">Spread</span></td>
+            <td data-editable="68">各インスタンスを<strong>別々の物理ハードウェア</strong>に分散配置（AZをまたぐことも可）</td>
+            <td data-editable="69">通常</td>
+            <td data-editable="70"><span class="discount">最高（1グループあたり最大7台/AZ）</span></td>
+            <td data-editable="71">重要な個別インスタンスを障害から分離したいケース</td>
+          </tr>
+          <tr>
+            <td data-editable="72"><strong>パーティション</strong><br><span style="font-size:12px; color:var(--text-muted);">Partition</span></td>
+            <td data-editable="73">インスタンスを<strong>パーティション</strong>（論理グループ）に分け、パーティション間で物理ハードウェアを共有しない</td>
+            <td data-editable="74">通常</td>
+            <td data-editable="75">高（パーティション単位の障害が他に波及しない）</td>
+            <td data-editable="76">HDFS・Cassandra・Kafkaなど大規模分散システム</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="77">
+        <strong>試験の選び方：</strong><br>
+        ・「低レイテンシ・高スループットのノード間通信」→ <strong>クラスター</strong><br>
+        ・「重要なインスタンスを個別の物理ハードから分離」→ <strong>スプレッド</strong><br>
+        ・「Hadoop / Kafka など大規模分散ワークロードの耐障害性」→ <strong>パーティション</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== AUTO SCALING ===== -->
+  <section id="autoscaling">
+    <div class="section-header">
+      <span class="section-num">1.2</span>
+      <h2>EC2 Auto Scaling <span class="stars">★★★</span></h2>
+    </div>
+
+    <p data-editable="78">負荷に応じてEC2インスタンスを<strong>自動的に増減</strong>させる仕組み。</p>
+
+    <h3>3つのスケーリング方式</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">動的スケーリング</div>
+        <div class="card-body" data-editable="79">ターゲット追跡スケーリングともいう。CloudWatchアラームをトリガーにスケールイン／アウト。例：CPU使用率70%を超えたら追加。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">予測スケーリング</div>
+        <div class="card-body" data-editable="80">過去のトラフィックパターンを<span class="tooltip-wrap"><span class="tooltip-trigger">ML</span><span class="tooltip-text">Machine Learning（機械学習）の略。大量データからパターンを学習して予測を行う技術。ここではAWSが過去のアクセスログを自動分析し、負荷が増える時間帯を予測してスケールする。</span></span>で分析し、事前にスケール。定期的な負荷変動に効果的。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">スケジュールスケーリング</div>
+        <div class="card-body" data-editable="81">日時を指定して手動でスケール台数を変更。毎朝9時にインスタンスを増やすなど。</div>
+      </div>
+    </div>
+
+    <h3>主要パラメータ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>パラメータ</th><th>意味</th></tr></thead>
+        <tbody>
+          <tr><td data-editable="82"><code>最小台数</code></td><td data-editable="83">常に維持するインスタンスの最低数</td></tr>
+          <tr><td data-editable="84"><code>最大台数</code></td><td data-editable="85">スケールアウトできる上限数</td></tr>
+          <tr><td data-editable="86"><code>希望台数</code></td><td data-editable="87">通常時の目標インスタンス数</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>ヘルスチェック</h3>
+    <p data-editable="88">Auto ScalingはELBまたはEC2のヘルスチェックを使い、不健全なインスタンスを<strong>自動で置き換える</strong>。</p>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="89">
+        <strong>試験のポイント</strong><br>
+        「高可用性 + 自動復旧」の要件 → <strong>Auto Scaling + ELB</strong>の組み合わせが答えになることが多い。
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ELASTIC BEANSTALK ===== -->
+  <section id="beanstalk">
+    <div class="section-header">
+      <span class="section-num">1.3</span>
+      <h2>AWS Elastic Beanstalk <span class="stars">★★</span></h2>
+    </div>
+
+    <p data-editable="90">アプリのコードをアップロードするだけで、EC2・ELB・Auto Scaling・RDSなどのインフラを<strong>自動でプロビジョニング</strong>してくれるサービス。</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">対応プラットフォーム</div>
+        <div class="card-body" data-editable="91">Node.js, Python, Ruby, PHP, Java, .NET, Go, Dockerなど。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">料金</div>
+        <div class="card-body" data-editable="92">Beanstalk自体は無料。起動されるEC2・ELBなどのリソース費用のみ課金。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">制御性</div>
+        <div class="card-body" data-editable="93">インフラの詳細設定も可能。コントロールを手放したくない場合も安心。</div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body" data-editable="94">「開発者がインフラ管理なしにアプリをデプロイしたい」という要件 → <strong>Elastic Beanstalk</strong> が答え。</div>
+    </div>
+  </section>
+
+  <!-- ===== OUTPOSTS ===== -->
+  <section id="outposts">
+    <div class="section-header">
+      <span class="section-num">1.4</span>
+      <h2>AWS Outposts <span class="stars">★★</span></h2>
+    </div>
+
+    <p data-editable="95">AWSのハードウェアを<strong>自社データセンター（オンプレミス）に設置</strong>し、AWSと同じAPIやサービスを使えるようにする拡張サービス。</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">用途</div>
+        <div class="card-body" data-editable="96">法規制でデータを国内・自社施設に置かなければならないが、AWSのサービスも使いたいケース。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">特徴</div>
+        <div class="card-body" data-editable="97">AWS本体と同じコンソール・API・ツールで管理できる。ハイブリッドクラウド構成の一形態。</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="98">「オンプレミスでAWSサービスを使いたい」「レイテンシ要件でオンプレミスが必要」→ <strong>Outposts</strong>。</div>
+    </div>
+  </section>
+
+  <!-- ===== BATCH ===== -->
+  <section id="batch">
+    <div class="section-header">
+      <span class="section-num">1.5</span>
+      <h2>AWS Batch <span class="stars">★★</span></h2>
+    </div>
+
+    <p data-editable="99">大規模な<strong>バッチコンピューティングジョブ</strong>を効率的に実行するフルマネージドサービス。</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">動作</div>
+        <div class="card-body" data-editable="100">ジョブをキューに登録すると、AWS Batchが最適なEC2（またはFargate）を自動で起動して処理し、終了後に削除する。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">料金</div>
+        <div class="card-body" data-editable="101">Batch自体は無料。使用するEC2/Fargateリソース分のみ課金。スポットインスタンスと組み合わせてコスト削減可能。</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="102">「大量データの夜間バッチ処理」「コンテナベースのジョブ実行基盤」→ <strong>AWS Batch</strong>。</div>
+    </div>
+  </section>
+
+  <!-- ===== LAMBDA ===== -->
+  <section id="lambda">
+    <div class="section-header">
+      <span class="section-num">1.6</span>
+      <h2>AWS Lambda <span class="stars">★★★</span></h2>
+    </div>
+
+    <p data-editable="103"><strong>サーバーレス</strong>のコード実行サービス。サーバーの管理不要でコードを実行できる。</p>
+
+    <h3>特徴</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">課金モデル</div>
+        <div class="card-body" data-editable="104">リクエスト数 × 実行時間（ミリ秒単位）で課金。待機中は完全に無料。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">スケーリング</div>
+        <div class="card-body" data-editable="105">リクエスト数に応じて自動スケール。同時実行数の上限あり（デフォルト1000）。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">タイムアウト上限</div>
+        <div class="card-body" data-editable="106">最大<strong>15分</strong>。それ以上の処理は他サービスを検討。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">対応言語</div>
+        <div class="card-body" data-editable="107">Node.js, Python, Ruby, Java, Go, .NET, カスタムランタイム。</div>
+      </div>
+    </div>
+
+    <h3>トリガー（呼び出し元）</h3>
+    <pre>API Gateway → Lambda（REST API / WebSocket）
+S3          → Lambda（ファイルアップロード時に処理）
+DynamoDB    → Lambda（テーブル変更時に処理）
+SQS / SNS   → Lambda（メッセージ受信時に処理）
+EventBridge → Lambda（スケジュール実行など）</pre>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="108">
+        <strong>試験のポイント</strong><br>
+        「サーバー管理不要」「イベント駆動」「短時間の処理」→ <strong>Lambda</strong>。<br>
+        15分超の処理が必要 → EC2 または <strong>AWS Batch / ECS</strong> を検討。
+      </div>
+    </div>
+
+    <h3>Lambdaと他サービスの比較</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>サービス</th><th>管理</th><th>向いている処理</th></tr></thead>
+        <tbody>
+          <tr><td data-editable="109">Lambda</td><td data-editable="110">サーバーレス</td><td data-editable="111">短時間・イベント駆動・散発的</td></tr>
+          <tr><td data-editable="112">EC2</td><td data-editable="113">サーバー管理あり</td><td data-editable="114">長時間・フル制御が必要</td></tr>
+          <tr><td data-editable="115">ECS/Fargate</td><td data-editable="116">コンテナ管理</td><td data-editable="117">コンテナアプリ・長時間処理</td></tr>
+          <tr><td data-editable="118">AWS Batch</td><td data-editable="119">フルマネージド</td><td data-editable="120">大規模バッチ・キュー処理</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== OTHER COMPUTE ===== -->
+  <section id="others">
+    <div class="section-header">
+      <span class="section-num">1.7</span>
+      <h2>その他コンピューティング <span class="stars">★★</span></h2>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>サービス</th><th>概要</th><th>キーワード</th></tr></thead>
+        <tbody>
+          <tr>
+            <td data-editable="121"><strong>AWS Lightsail</strong></td>
+            <td data-editable="122">VPS風の簡易クラウドサービス。EC2より設定が少なく使いやすい</td>
+            <td data-editable="123">小規模・シンプル・初心者向け</td>
+          </tr>
+          <tr>
+            <td data-editable="124"><strong>AWS App Runner</strong></td>
+            <td data-editable="125">コンテナイメージやコードリポジトリから自動でWebアプリをデプロイ</td>
+            <td data-editable="126">サーバーレスコンテナ・CI/CD不要</td>
+          </tr>
+          <tr>
+            <td data-editable="127"><strong>AWS Wavelength</strong></td>
+            <td data-editable="128">5Gネットワーク内にAWSサービスを展開し、超低レイテンシを実現</td>
+            <td data-editable="129">5G・エッジコンピューティング</td>
+          </tr>
+          <tr>
+            <td data-editable="130"><strong>AWS Local Zones</strong></td>
+            <td data-editable="131">リージョンより近い場所にAWSインフラを拡張し、低レイテンシを実現</td>
+            <td data-editable="132">低レイテンシ・エッジ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER NAV -->
+<div class="footer-nav">
+  <a class="nav-btn disabled">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    前の授業
+  </a>
+  <a href="day02.html" class="nav-btn">
+    次の授業: ストレージ
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </a>
+</div>
+
+<div class="edit-toast" id="editToast">一時保存しました（ファイル保存は「ファイル保存」ボタン）</div>
+
+<script>
+(function () {
+  const PAGE_KEY = 'day01_edits';
+  const SELECTORS = 'p, .card-body, .callout-body, td';
+  let editables = [];
+
+  // ---- 編集可能要素を特定してキーを付与 ----
+  function initEditables() {
+    editables = Array.from(document.querySelectorAll(SELECTORS));
+    editables.forEach((el, i) => el.setAttribute('data-editable', i));
+  }
+
+  // ---- localStorage 保存 / 復元 ----
+  function saveToLocalStorage() {
+    const map = {};
+    editables.forEach((el, i) => { map[i] = el.innerHTML; });
+    localStorage.setItem(PAGE_KEY, JSON.stringify(map));
+  }
+
+  function loadFromLocalStorage() {
+    const raw = localStorage.getItem(PAGE_KEY);
+    if (!raw) return;
+    try {
+      const map = JSON.parse(raw);
+      editables.forEach((el, i) => {
+        if (map[i] !== undefined) el.innerHTML = map[i];
+      });
+    } catch (e) { /* 無視 */ }
+  }
+
+  // ---- トースト ----
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('editToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ---- 編集モード切替 ----
+  window.toggleEditMode = function () {
+    const body = document.body;
+    const btn = document.getElementById('editToggle');
+    const isEdit = body.classList.toggle('edit-mode');
+
+    editables.forEach(el => { el.contentEditable = isEdit ? 'true' : 'false'; });
+    btn.classList.toggle('active', isEdit);
+    btn.childNodes.forEach(n => {
+      if (n.nodeType === Node.TEXT_NODE) n.textContent = isEdit ? ' 完了' : ' 編集';
+    });
+
+    if (isEdit) {
+      showToast('編集モード ON — クリックして編集できます');
+    } else {
+      saveToLocalStorage();
+      showToast('一時保存しました（ファイル保存は「ファイル保存」ボタン）');
+    }
+  };
+
+  // ---- HTMLファイルへ直接保存 ----
+  window.saveToFile = async function () {
+    // 編集中なら先に確定
+    if (document.body.classList.contains('edit-mode')) {
+      toggleEditMode();
+    }
+
+    // 保存用にDOMをクローンしてクリーンアップ
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    clone.classList.remove('edit-mode');
+    const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+
+    // File System Access API（Chrome / Edge 86+）
+    if ('showSaveFilePicker' in window) {
+      try {
+        const suggestedName = location.pathname.split('/').pop() || 'day01.html';
+        const handle = await window.showSaveFilePicker({
+          suggestedName,
+          types: [{ description: 'HTML File', accept: { 'text/html': ['.html'] } }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(html);
+        await writable.close();
+        // ファイルに書き込んだのでlocalStorageは不要
+        localStorage.removeItem(PAGE_KEY);
+        showToast('ファイルに保存しました ✓ git commit できます');
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return; // キャンセル
+        // APIエラー → フォールバック
+      }
+    }
+
+    // フォールバック: ダウンロード
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = location.pathname.split('/').pop() || 'day01.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('ダウンロードしました（元のファイルと差し替えてください）');
+  };
+
+  // ---- リセット ----
+  window.resetEdits = function () {
+    if (!confirm('編集内容をすべてリセットしますか？\n（localStorageの保存も削除されます）')) return;
+    localStorage.removeItem(PAGE_KEY);
+    location.reload();
+  };
+
+  // ---- 初期化 ----
+  initEditables();
+  loadFromLocalStorage();
+})();
+</script>
+
+
+</body></html>

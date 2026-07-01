@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 2 テスト — ストレージ | AWS SAA-C03</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3347;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --green: #3ecf7a;
+      --yellow: #f5c842;
+      --red: #f76464;
+      --text: #e2e8f0;
+      --text-muted: #8892a4;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+
+    .badge-day {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .badge-test {
+      background: rgba(245,200,66,0.15);
+      color: var(--yellow);
+      border: 1px solid rgba(245,200,66,0.4);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .header-title { font-size: 17px; font-weight: 600; }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 32px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.08); }
+
+    .nav-btn svg {
+      width: 16px; height: 16px;
+      fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
+
+    .score-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 32px;
+      display: none;
+    }
+
+    .score-banner.show { display: block; }
+
+    .score-number {
+      font-size: 48px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .score-label { color: var(--text-muted); font-size: 14px; }
+    .score-msg { margin-top: 12px; font-size: 15px; font-weight: 600; }
+
+    .q-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .q-block.correct { border-color: rgba(62,207,122,0.5); }
+    .q-block.wrong { border-color: rgba(247,100,100,0.5); }
+
+    .q-num {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .q-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 8px; }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .option-label:hover { border-color: var(--accent); background: rgba(79,142,247,0.06); }
+    .option-label input[type="radio"] { accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; }
+    .option-label.correct-answer { border-color: var(--green); background: rgba(62,207,122,0.08); color: var(--green); }
+    .option-label.wrong-answer { border-color: var(--red); background: rgba(247,100,100,0.08); color: var(--red); }
+    .option-label.highlight-correct { border-color: var(--green); background: rgba(62,207,122,0.05); color: var(--green); }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.correct { background: rgba(62,207,122,0.08); border: 1px solid rgba(62,207,122,0.3); color: #b5f5d0; }
+    .feedback.wrong { background: rgba(247,100,100,0.08); border: 1px solid rgba(247,100,100,0.3); color: #ffc0c0; }
+
+    .submit-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-top: 32px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.18s;
+    }
+
+    .submit-btn:hover { opacity: 0.9; }
+    .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .retry-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      margin-top: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .retry-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .progress-bar-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 32px;
+    }
+
+    .progress-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--yellow), #f5a623);
+      border-radius: 2px;
+      width: 14.2%;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin: 32px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="badge-day">Day 2</span>
+    <span class="badge-test">テスト</span>
+    <span class="header-title">ストレージ</span>
+  </div>
+  <a href="../lesson/day02.html" class="nav-btn" style="font-size:12px;">
+    <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+    授業ノートを見る
+  </a>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-label">Day 2 / 14 — ストレージ</div>
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+</div>
+
+<div class="nav-bar">
+  <a href="day01.html" class="nav-btn">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    前のテスト
+  </a>
+  <span style="font-size:13px; color:var(--text-muted);">全 15 問</span>
+  <a href="day03.html" class="nav-btn">
+    次のテスト
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </a>
+</div>
+
+<main class="container">
+
+  <div class="score-banner" id="scoreBanner">
+    <div class="score-number" id="scoreNum">0 / 15</div>
+    <div class="score-label">正解数</div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <button class="retry-btn" onclick="retryQuiz()">もう一度挑戦する</button>
+  </div>
+
+  <form id="quizForm">
+
+    <div class="section-label">Amazon S3</div>
+
+    <!-- Q1 -->
+    <div class="q-block" id="q1">
+      <div class="q-num">問題 1</div>
+      <div class="q-text">Amazon S3 の耐久性として正しいものはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q1" value="a"> 99.9%（スリーナイン）</label>
+        <label class="option-label"><input type="radio" name="q1" value="b"> 99.99%（フォーナイン）</label>
+        <label class="option-label"><input type="radio" name="q1" value="c"> 99.999999999%（イレブンナイン）</label>
+        <label class="option-label"><input type="radio" name="q1" value="d"> 99.9999%（シックスナイン）</label>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-block" id="q2">
+      <div class="q-num">問題 2</div>
+      <div class="q-text">「アクセスパターンが不明で、アクセス頻度に応じて自動的にコストを最適化したい」場合に適したS3ストレージクラスはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q2" value="a"> S3 Standard</label>
+        <label class="option-label"><input type="radio" name="q2" value="b"> S3 Glacier Deep Archive</label>
+        <label class="option-label"><input type="radio" name="q2" value="c"> S3 One Zone-IA</label>
+        <label class="option-label"><input type="radio" name="q2" value="d"> S3 Intelligent-Tiering</label>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-block" id="q3">
+      <div class="q-num">問題 3</div>
+      <div class="q-text">「規制対応で7〜10年間データを保存しなければならないが、取り出し頻度は極めて低い」場合に最適なS3ストレージクラスはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q3" value="a"> S3 Standard-IA</label>
+        <label class="option-label"><input type="radio" name="q3" value="b"> S3 Glacier Instant Retrieval</label>
+        <label class="option-label"><input type="radio" name="q3" value="c"> S3 Glacier Deep Archive</label>
+        <label class="option-label"><input type="radio" name="q3" value="d"> S3 Glacier Flexible Retrieval</label>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-block" id="q4">
+      <div class="q-num">問題 4</div>
+      <div class="q-text">S3 バケットポリシーの説明として正しいものはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q4" value="a"> IAMユーザーにのみ適用され、クロスアカウントアクセスはできない</label>
+        <label class="option-label"><input type="radio" name="q4" value="b"> JSONで記述し、クロスアカウントアクセスやIP制限・パブリック公開などに使う</label>
+        <label class="option-label"><input type="radio" name="q4" value="c"> オブジェクト単位でのみ設定できる</label>
+        <label class="option-label"><input type="radio" name="q4" value="d"> デフォルトでパブリックアクセスが許可されている</label>
+      </div>
+      <div class="feedback" id="fb4"></div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q-block" id="q5">
+      <div class="q-num">問題 5</div>
+      <div class="q-text">「CloudFront経由でのみS3バケットにアクセスさせ、S3への直接アクセスを禁止したい」。使用する仕組みはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q5" value="a"> S3 Transfer Acceleration</label>
+        <label class="option-label"><input type="radio" name="q5" value="b"> S3 Block Public Access</label>
+        <label class="option-label"><input type="radio" name="q5" value="c"> OAC（Origin Access Control）</label>
+        <label class="option-label"><input type="radio" name="q5" value="d"> S3 Select</label>
+      </div>
+      <div class="feedback" id="fb5"></div>
+    </div>
+
+    <div class="section-label">Amazon EBS</div>
+
+    <!-- Q6 -->
+    <div class="q-block" id="q6">
+      <div class="q-num">問題 6</div>
+      <div class="q-text">EBSボリュームタイプのうち、<strong>ルートボリューム（起動ドライブ）として使用できない</strong>のはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q6" value="a"> gp3（汎用SSD）</label>
+        <label class="option-label"><input type="radio" name="q6" value="b"> io2（プロビジョンドIOPS SSD）</label>
+        <label class="option-label"><input type="radio" name="q6" value="c"> st1（スループット最適化HDD）</label>
+        <label class="option-label"><input type="radio" name="q6" value="d"> gp2（汎用SSD 旧世代）</label>
+      </div>
+      <div class="feedback" id="fb6"></div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="q-block" id="q7">
+      <div class="q-num">問題 7</div>
+      <div class="q-text">EBSボリュームを別のアベイラビリティゾーン（AZ）に移動するための正しい手順はどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q7" value="a"> EBSをデタッチして別AZのEC2に直接アタッチする</label>
+        <label class="option-label"><input type="radio" name="q7" value="b"> EBSのスナップショットを作成し、別AZで新ボリュームを作成する</label>
+        <label class="option-label"><input type="radio" name="q7" value="c"> EBSのレプリケーション設定で自動的に別AZへコピーする</label>
+        <label class="option-label"><input type="radio" name="q7" value="d"> S3経由でボリュームデータをエクスポートして別AZにインポートする</label>
+      </div>
+      <div class="feedback" id="fb7"></div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="q-block" id="q8">
+      <div class="q-num">問題 8</div>
+      <div class="q-text">io1/io2ボリュームの特徴として正しいものはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q8" value="a"> 最も安価なEBSボリュームタイプである</label>
+        <label class="option-label"><input type="radio" name="q8" value="b"> HDDベースで大容量シーケンシャルアクセスに最適</label>
+        <label class="option-label"><input type="radio" name="q8" value="c"> 高I/OのRDB・Oracleに適し、マルチアタッチ（複数EC2への同時アタッチ）が可能</label>
+        <label class="option-label"><input type="radio" name="q8" value="d"> ルートボリュームにのみ使用できる</label>
+      </div>
+      <div class="feedback" id="fb8"></div>
+    </div>
+
+    <div class="section-label">Amazon EFS</div>
+
+    <!-- Q9 -->
+    <div class="q-block" id="q9">
+      <div class="q-num">問題 9</div>
+      <div class="q-text">「Auto Scalingで増減する複数のEC2インスタンスが同じファイルシステムを共有したい」。最も適したストレージサービスはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q9" value="a"> Amazon EBS（io2）</label>
+        <label class="option-label"><input type="radio" name="q9" value="b"> Amazon S3</label>
+        <label class="option-label"><input type="radio" name="q9" value="c"> Amazon EFS</label>
+        <label class="option-label"><input type="radio" name="q9" value="d"> インスタンスストア</label>
+      </div>
+      <div class="feedback" id="fb9"></div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="q-block" id="q10">
+      <div class="q-num">問題 10</div>
+      <div class="q-text">EFS と EBS の比較として正しいものはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q10" value="a"> EFSはWindowsとLinuxの両方に対応し、EBSはLinuxのみ対応</label>
+        <label class="option-label"><input type="radio" name="q10" value="b"> EFSは複数EC2から同時マウント可能・Linuxのみ対応。EBSは基本1台のEC2に接続・Win/Linux対応</label>
+        <label class="option-label"><input type="radio" name="q10" value="c"> EFSとEBSはどちらも同一AZでのみ使用できる</label>
+        <label class="option-label"><input type="radio" name="q10" value="d"> EBSはマルチAZに対応しており、EFSは単一AZのみ</label>
+      </div>
+      <div class="feedback" id="fb10"></div>
+    </div>
+
+    <div class="section-label">Amazon FSx</div>
+
+    <!-- Q11 -->
+    <div class="q-block" id="q11">
+      <div class="q-num">問題 11</div>
+      <div class="q-text">「Windows環境でActive Directoryと統合したファイル共有が必要」。最も適したサービスはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q11" value="a"> Amazon EFS</label>
+        <label class="option-label"><input type="radio" name="q11" value="b"> Amazon FSx for Windows File Server</label>
+        <label class="option-label"><input type="radio" name="q11" value="c"> Amazon FSx for Lustre</label>
+        <label class="option-label"><input type="radio" name="q11" value="d"> AWS Storage Gateway（S3 File Gateway）</label>
+      </div>
+      <div class="feedback" id="fb11"></div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="q-block" id="q12">
+      <div class="q-num">問題 12</div>
+      <div class="q-text">「機械学習（ML）のトレーニングデータをS3に保存しているが、高速なファイルシステムアクセスが必要」。適切なサービスはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q12" value="a"> Amazon FSx for NetApp ONTAP</label>
+        <label class="option-label"><input type="radio" name="q12" value="b"> Amazon FSx for Lustre</label>
+        <label class="option-label"><input type="radio" name="q12" value="c"> Amazon FSx for OpenZFS</label>
+        <label class="option-label"><input type="radio" name="q12" value="d"> Amazon EFS 最大I/Oモード</label>
+      </div>
+      <div class="feedback" id="fb12"></div>
+    </div>
+
+    <div class="section-label">AWS Backup / Storage Gateway</div>
+
+    <!-- Q13 -->
+    <div class="q-block" id="q13">
+      <div class="q-num">問題 13</div>
+      <div class="q-text">AWS Backup の特徴として正しいものはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q13" value="a"> S3専用のバックアップサービスである</label>
+        <label class="option-label"><input type="radio" name="q13" value="b"> EBS・S3・EFS・RDS・DynamoDBなど複数サービスのバックアップを一元管理できる</label>
+        <label class="option-label"><input type="radio" name="q13" value="c"> バックアップは同一リージョン内のみで可能</label>
+        <label class="option-label"><input type="radio" name="q13" value="d"> 各サービスのバックアップ機能と比べて割高なため、個別設定が推奨される</label>
+      </div>
+      <div class="feedback" id="fb13"></div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="q-block" id="q14">
+      <div class="q-num">問題 14</div>
+      <div class="q-text">「オンプレミスのテープバックアップシステムをクラウドへ移行したい。既存のバックアップソフト（Veeamなど）はそのまま使いたい」。適切なサービスはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q14" value="a"> AWS Storage Gateway（S3 File Gateway）</label>
+        <label class="option-label"><input type="radio" name="q14" value="b"> AWS Storage Gateway（Volume Gateway）</label>
+        <label class="option-label"><input type="radio" name="q14" value="c"> AWS Storage Gateway（Tape Gateway）</label>
+        <label class="option-label"><input type="radio" name="q14" value="d"> AWS Backup</label>
+      </div>
+      <div class="feedback" id="fb14"></div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="q-block" id="q15">
+      <div class="q-num">問題 15</div>
+      <div class="q-text">ストレージサービスの選択問題。「複数のEC2から共有したい」「Windowsファイル共有」「オンプレ→クラウド移行」の要件がある。それぞれに適したサービスの組み合わせとして正しいものはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q15" value="a"> EBS / EFS / Storage Gateway</label>
+        <label class="option-label"><input type="radio" name="q15" value="b"> EFS / FSx for Windows / Storage Gateway</label>
+        <label class="option-label"><input type="radio" name="q15" value="c"> S3 / FSx for Lustre / AWS Backup</label>
+        <label class="option-label"><input type="radio" name="q15" value="d"> EFS / EBS / S3</label>
+      </div>
+      <div class="feedback" id="fb15"></div>
+    </div>
+
+    <button type="button" class="submit-btn" id="submitBtn" onclick="submitQuiz()">採点する</button>
+
+  </form>
+
+</main>
+
+<script>
+const answers = {
+  q1: 'c', q2: 'd', q3: 'c', q4: 'b', q5: 'c',
+  q6: 'c', q7: 'b', q8: 'c', q9: 'c', q10: 'b',
+  q11: 'b', q12: 'b', q13: 'b', q14: 'c', q15: 'b'
+};
+
+const explanations = {
+  q1: '✓ S3の耐久性は99.999999999%（イレブンナイン）です。これはオブジェクトストレージとして業界最高水準の耐久性です。',
+  q2: '✓ S3 Intelligent-Tieringはアクセスパターンを自動分析し、頻繁アクセス層・低頻度アクセス層を自動で切り替えます。アクセスパターンが不明なデータに最適です。',
+  q3: '✓ S3 Glacier Deep Archiveは最安値のストレージクラスで、7〜10年の長期保存（規制対応）に適しています。取り出し時間は12〜48時間で、最低保存期間は180日です。',
+  q4: '✓ バケットポリシーはJSON形式で記述し、クロスアカウントアクセス・IP制限・パブリック公開などの細かい制御が可能です。',
+  q5: '✓ OAC（Origin Access Control）を使うとCloudFrontのみS3にアクセスできるよう制限できます。バケットポリシーでCloudFrontのみ許可し、S3直接アクセスを禁止します。',
+  q6: '✓ HDD系（st1・sc1）はルートボリュームには使用できません。ルートボリュームにはSSD系（gp2/gp3/io1/io2）を使う必要があります。',
+  q7: '✓ EBSはAZ単位のサービスなので直接別AZにアタッチできません。スナップショットを作成して別AZで新ボリュームを作成するのが唯一の方法です。',
+  q8: '✓ io1/io2はプロビジョンドIOPS SSDで高I/O性能を持ち、RDB・Oracleに最適です。io1/io2のみがマルチアタッチ（複数EC2への同時アタッチ）に対応しています。',
+  q9: '✓ EFSはNFSプロトコルを使い、複数のEC2から同時にマウント可能なマネージドファイルシステムです。Auto Scalingとの相性が最高です。EBSは基本1台専用です。',
+  q10: '✓ EFSはLinuxのみ対応でNFSプロトコル・複数EC2から同時マウント可能・マルチAZ対応です。EBSはブロックストレージで基本1台のEC2に接続、Win/Linuxどちらも対応しています。',
+  q11: '✓ FSx for Windows File ServerはSMBプロトコルでActive Directoryとネイティブ統合できます。Windows環境のファイル共有に最適です。EFSはLinux専用（NFS）です。',
+  q12: '✓ FSx for LustreはS3とシームレスに連携でき、ML・HPC向けの超高速ファイルシステムです。S3のデータを直接マウントして高速処理できます。',
+  q13: '✓ AWS BackupはEBS・S3・EFS・RDS・Aurora・DynamoDB・FSxなど幅広いサービスのバックアップを一元管理・自動化します。クロスリージョン・クロスアカウントも対応。',
+  q14: '✓ Tape GatewayはiSCSI仮想テープライブラリとして動作し、既存のバックアップソフトをそのまま使いながらデータをS3/Glacierに保存します。',
+  q15: '✓ 複数EC2共有→EFS、Windowsファイル共有→FSx for Windows、オンプレ移行→Storage Gateway が正しい組み合わせです。'
+};
+
+const wrongExplanations = {
+  q1: '✗ S3の耐久性はイレブンナイン（99.999999999%）です。これはデータが1億年に1回消えるかどうかという水準です。',
+  q2: '✗ S3 Intelligent-Tieringが正解です。アクセスパターンを自動監視し、頻度に応じてストレージクラスを自動切替します。Standard-IAは低頻度アクセスが分かっている場合、Deep Archiveは長期保存用です。',
+  q3: '✗ S3 Glacier Deep Archiveが正解です。最安値で最低保存期間180日、取り出しに12〜48時間かかりますが、7〜10年の規制対応保存に最適です。',
+  q4: '✗ バケットポリシーはJSON形式でバケット単位に設定し、クロスアカウントアクセス・IP制限・パブリック公開制御などに使います。S3 Block Public Accessはデフォルトでパブリックアクセスをブロックしています。',
+  q5: '✗ OAC（Origin Access Control）が正解です。CloudFrontのみS3にアクセスできるようバケットポリシーで制限します。Transfer Accelerationはアップロード高速化、S3 Selectはデータ抽出です。',
+  q6: '✗ st1（スループット最適化HDD）とsc1（コールドHDD）はルートボリュームに使用できません。ルートボリュームにはSSD系（gp2/gp3/io1/io2）が必要です。',
+  q7: '✗ EBSは同一AZ内のみ使用可能で、直接別AZにアタッチできません。スナップショットを経由して別AZで新ボリュームを作成するのが正しい手順です。',
+  q8: '✗ io1/io2は最高I/O性能のSSDで高コストです。最安値はsc1（コールドHDD）です。マルチアタッチ対応はio1/io2のみです。',
+  q9: '✓ EFSが正解です。EBSは基本1台専用、S3はオブジェクトストレージ（ファイルシステムではない）、インスタンスストアは一時的で共有不可です。',
+  q10: '✗ EFSはLinuxのみ対応（Linuxのみ）、EBSはWin/Linux両対応です。EFSは複数EC2から同時マウント可能・マルチAZ対応です。EBSは基本1台専用・同一AZのみです。',
+  q11: '✗ FSx for Windows File Serverが正解です。EFSはLinux専用のNFSです。Active Directory統合が必要なWindowsファイル共有にはFSx for Windowsを選びます。',
+  q12: '✗ FSx for Lustreが正解です。MLやHPCに特化した超高速ファイルシステムで、S3をバックエンドとして直接利用できます。NetApp ONTAPはオンプレ移行向け、OpenZFSはLinuxアプリ移行向けです。',
+  q13: '✗ AWS Backupが正解です。S3専用ではなく、EBS・RDS・EFS・DynamoDBなど幅広いサービスを一元管理します。クロスリージョン・クロスアカウントバックアップも対応しています。',
+  q14: '✗ Tape Gatewayが正解です。iSCSI仮想テープライブラリとして既存のバックアップソフトからそのまま使えます。S3 File GatewayはNFS/SMBファイルアクセス、Volume GatewayはiSCSIブロックストレージです。',
+  q15: '✗ 複数EC2共有→EFS（Linuxのみ、NFS）、Windowsファイル共有→FSx for Windows（SMB/AD統合）、オンプレ移行→Storage Gateway が正しい組み合わせです。'
+};
+
+function submitQuiz() {
+  let score = 0;
+  const total = Object.keys(answers).length;
+
+  for (const [qId, correct] of Object.entries(answers)) {
+    const selected = document.querySelector(`input[name="${qId}"]:checked`);
+    const block = document.getElementById(qId);
+    const fb = document.getElementById(`fb${qId.slice(1)}`);
+    const labels = block.querySelectorAll('.option-label');
+
+    labels.forEach(label => {
+      const val = label.querySelector('input').value;
+      if (val === correct) label.classList.add('highlight-correct');
+    });
+
+    if (selected) {
+      const selectedLabel = selected.closest('.option-label');
+      if (selected.value === correct) {
+        score++;
+        selectedLabel.classList.add('correct-answer');
+        block.classList.add('correct');
+        fb.textContent = explanations[qId];
+        fb.className = 'feedback show correct';
+      } else {
+        selectedLabel.classList.add('wrong-answer');
+        block.classList.add('wrong');
+        fb.textContent = wrongExplanations[qId];
+        fb.className = 'feedback show wrong';
+      }
+    } else {
+      block.classList.add('wrong');
+      fb.textContent = '未回答 — ' + wrongExplanations[qId];
+      fb.className = 'feedback show wrong';
+    }
+
+    block.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
+  }
+
+  const banner = document.getElementById('scoreBanner');
+  banner.classList.add('show');
+  document.getElementById('scoreNum').textContent = `${score} / ${total}`;
+
+  let msg = '';
+  const pct = score / total;
+  if (pct >= 0.9) msg = '素晴らしい！Day 2 ストレージをマスターしています！';
+  else if (pct >= 0.7) msg = 'よくできました！間違えた問題の解説を確認しましょう。';
+  else if (pct >= 0.5) msg = 'もう少し！授業ノートを見直してから再挑戦しましょう。';
+  else msg = 'ストレージは比較が重要です。授業ノートで各サービスの違いを整理しましょう。';
+
+  document.getElementById('scoreMsg').textContent = msg;
+  document.getElementById('submitBtn').disabled = true;
+  banner.scrollIntoView({ behavior: 'smooth' });
+}
+
+function retryQuiz() {
+  document.querySelectorAll('input[type="radio"]').forEach(r => {
+    r.checked = false;
+    r.disabled = false;
+  });
+  document.querySelectorAll('.q-block').forEach(b => b.classList.remove('correct', 'wrong'));
+  document.querySelectorAll('.option-label').forEach(l => {
+    l.classList.remove('correct-answer', 'wrong-answer', 'highlight-correct');
+  });
+  document.querySelectorAll('.feedback').forEach(f => { f.className = 'feedback'; });
+  document.getElementById('scoreBanner').classList.remove('show');
+  document.getElementById('submitBtn').disabled = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>

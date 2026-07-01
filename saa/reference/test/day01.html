@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 1 テスト — コンピューティング | AWS SAA-C03</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3347;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --green: #3ecf7a;
+      --yellow: #f5c842;
+      --red: #f76464;
+      --text: #e2e8f0;
+      --text-muted: #8892a4;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+
+    .badge-day {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .badge-test {
+      background: rgba(245,200,66,0.15);
+      color: var(--yellow);
+      border: 1px solid rgba(245,200,66,0.4);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .header-title { font-size: 17px; font-weight: 600; }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 32px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.08); }
+
+    .nav-btn svg {
+      width: 16px; height: 16px;
+      fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
+
+    .score-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 32px;
+      display: none;
+    }
+
+    .score-banner.show { display: block; }
+
+    .score-number {
+      font-size: 48px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .score-label { color: var(--text-muted); font-size: 14px; }
+    .score-msg { margin-top: 12px; font-size: 15px; font-weight: 600; }
+
+    .q-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .q-block.correct { border-color: rgba(62,207,122,0.5); }
+    .q-block.wrong { border-color: rgba(247,100,100,0.5); }
+
+    .q-num {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .q-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 8px; }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .option-label:hover { border-color: var(--accent); background: rgba(79,142,247,0.06); }
+
+    .option-label input[type="radio"] {
+      accent-color: var(--accent);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .option-label.correct-answer {
+      border-color: var(--green);
+      background: rgba(62,207,122,0.08);
+      color: var(--green);
+    }
+
+    .option-label.wrong-answer {
+      border-color: var(--red);
+      background: rgba(247,100,100,0.08);
+      color: var(--red);
+    }
+
+    .option-label.highlight-correct {
+      border-color: var(--green);
+      background: rgba(62,207,122,0.05);
+      color: var(--green);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.correct { background: rgba(62,207,122,0.08); border: 1px solid rgba(62,207,122,0.3); color: #b5f5d0; }
+    .feedback.wrong { background: rgba(247,100,100,0.08); border: 1px solid rgba(247,100,100,0.3); color: #ffc0c0; }
+
+    .result-icon { font-size: 16px; margin-right: 4px; }
+
+    .submit-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-top: 32px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.18s;
+    }
+
+    .submit-btn:hover { opacity: 0.9; }
+    .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .retry-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      margin-top: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .retry-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .progress-bar-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 32px;
+    }
+
+    .progress-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--yellow), #f5a623);
+      border-radius: 2px;
+      width: 7.1%;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin: 32px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="badge-day">Day 1</span>
+    <span class="badge-test">テスト</span>
+    <span class="header-title">コンピューティング</span>
+  </div>
+  <a href="../lesson/day01.html" class="nav-btn" style="font-size:12px;">
+    <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+    授業ノートを見る
+  </a>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-label">Day 1 / 14 — コンピューティング</div>
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+</div>
+
+<div class="nav-bar">
+  <span class="nav-btn" style="opacity:0.3; pointer-events:none;">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    前のテスト
+  </span>
+  <span style="font-size:13px; color:var(--text-muted);">全 15 問</span>
+  <a href="day02.html" class="nav-btn">
+    次のテスト
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </a>
+</div>
+
+<main class="container">
+
+  <div class="score-banner" id="scoreBanner">
+    <div class="score-number" id="scoreNum">0 / 15</div>
+    <div class="score-label">正解数</div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <button class="retry-btn" onclick="retryQuiz()">もう一度挑戦する</button>
+  </div>
+
+  <form id="quizForm">
+
+    <div class="section-label">責任共有モデル・基礎</div>
+
+    <!-- Q1 -->
+    <div class="q-block" id="q1">
+      <div class="q-num">問題 1</div>
+      <div class="q-text">責任共有モデルにおいて、<strong>AWS が責任を持つ</strong>範囲はどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q1" value="a"> IAMユーザーのパスワードポリシー設定</label>
+        <label class="option-label"><input type="radio" name="q1" value="b"> EC2インスタンス上のOSパッチ適用</label>
+        <label class="option-label"><input type="radio" name="q1" value="c"> データセンターの物理的なセキュリティ</label>
+        <label class="option-label"><input type="radio" name="q1" value="d"> アプリケーションのファイアウォール設定</label>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-block" id="q2">
+      <div class="q-num">問題 2</div>
+      <div class="q-text">AWSのリージョンとアベイラビリティゾーン（AZ）の説明として正しいものはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q2" value="a"> 1つのAZに複数のリージョンが存在する</label>
+        <label class="option-label"><input type="radio" name="q2" value="b"> 1つのリージョンには通常3〜4つのAZが存在する</label>
+        <label class="option-label"><input type="radio" name="q2" value="c"> AZは地理的な国・都市の単位で分けられる</label>
+        <label class="option-label"><input type="radio" name="q2" value="d"> AZをまたいでEBSボリュームを直接アタッチできる</label>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="section-label">EC2 インスタンスタイプ・購入オプション</div>
+
+    <!-- Q3 -->
+    <div class="q-block" id="q3">
+      <div class="q-num">問題 3</div>
+      <div class="q-text">「インメモリデータベース（Redis）を動かしたい」というユースケースに最も適したEC2インスタンスファミリーはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q3" value="a"> 汎用（t3, m6i）</label>
+        <label class="option-label"><input type="radio" name="q3" value="b"> コンピューティング最適化（c6i）</label>
+        <label class="option-label"><input type="radio" name="q3" value="c"> メモリ最適化（r6i, x2i）</label>
+        <label class="option-label"><input type="radio" name="q3" value="d"> ストレージ最適化（i3, d3）</label>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-block" id="q4">
+      <div class="q-num">問題 4</div>
+      <div class="q-text">スポットインスタンスの説明として正しいものはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q4" value="a"> オンデマンドと比べて最大90%OFFで利用でき、中断されない</label>
+        <label class="option-label"><input type="radio" name="q4" value="b"> AWSの余剰リソースを活用するため中断される可能性があり、最大90%OFF</label>
+        <label class="option-label"><input type="radio" name="q4" value="c"> 1年または3年の長期契約が必要で、最大72%OFF</label>
+        <label class="option-label"><input type="radio" name="q4" value="d"> 物理サーバーを専有するため高コスト</label>
+      </div>
+      <div class="feedback" id="fb4"></div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q-block" id="q5">
+      <div class="q-num">問題 5</div>
+      <div class="q-text">「ライセンス持込（BYOL）や規制コンプライアンス対応のために物理サーバーを専有したい」というケースで選ぶEC2購入オプションはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q5" value="a"> リザーブドインスタンス（RI）</label>
+        <label class="option-label"><input type="radio" name="q5" value="b"> Savings Plans</label>
+        <label class="option-label"><input type="radio" name="q5" value="c"> スポットインスタンス</label>
+        <label class="option-label"><input type="radio" name="q5" value="d"> Dedicated Host</label>
+      </div>
+      <div class="feedback" id="fb5"></div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q-block" id="q6">
+      <div class="q-num">問題 6</div>
+      <div class="q-text">Savings Plans とリザーブドインスタンス（RI）を比較したとき、Savings Plans の特徴として正しいものはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q6" value="a"> 特定のインスタンスタイプ・AZへのコミットが必要</label>
+        <label class="option-label"><input type="radio" name="q6" value="b"> 使用量（金額の枠）でコミットし、インスタンスタイプ変更も可。Lambdaにも適用できる</label>
+        <label class="option-label"><input type="radio" name="q6" value="c"> コミット不要で使った分だけ課金される</label>
+        <label class="option-label"><input type="radio" name="q6" value="d"> 物理サーバーを専有する購入オプション</label>
+      </div>
+      <div class="feedback" id="fb6"></div>
+    </div>
+
+    <div class="section-label">EC2 ストレージ・セキュリティグループ</div>
+
+    <!-- Q7 -->
+    <div class="q-block" id="q7">
+      <div class="q-num">問題 7</div>
+      <div class="q-text">EC2インスタンスを停止してもデータが保持されるストレージはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q7" value="a"> インスタンスストア</label>
+        <label class="option-label"><input type="radio" name="q7" value="b"> EBS（Elastic Block Store）</label>
+        <label class="option-label"><input type="radio" name="q7" value="c"> どちらもデータが消える</label>
+        <label class="option-label"><input type="radio" name="q7" value="d"> どちらもデータが保持される</label>
+      </div>
+      <div class="feedback" id="fb7"></div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="q-block" id="q8">
+      <div class="q-num">問題 8</div>
+      <div class="q-text">EC2のセキュリティグループについて正しい説明はどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q8" value="a"> インバウンドのデフォルトは全許可、アウトバウンドは全拒否</label>
+        <label class="option-label"><input type="radio" name="q8" value="b"> インバウンドのデフォルトは全拒否、アウトバウンドは全許可。ステートフルに動作する</label>
+        <label class="option-label"><input type="radio" name="q8" value="c"> 許可ルールと拒否ルールの両方を設定できる</label>
+        <label class="option-label"><input type="radio" name="q8" value="d"> サブネット単位で適用されるファイアウォール</label>
+      </div>
+      <div class="feedback" id="fb8"></div>
+    </div>
+
+    <div class="section-label">プレイスメントグループ</div>
+
+    <!-- Q9 -->
+    <div class="q-block" id="q9">
+      <div class="q-num">問題 9</div>
+      <div class="q-text">「HPC（高性能コンピューティング）でノード間の通信レイテンシを最小化したい」。どのプレイスメントグループを選ぶか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q9" value="a"> スプレッド（Spread）</label>
+        <label class="option-label"><input type="radio" name="q9" value="b"> パーティション（Partition）</label>
+        <label class="option-label"><input type="radio" name="q9" value="c"> クラスター（Cluster）</label>
+        <label class="option-label"><input type="radio" name="q9" value="d"> プレイスメントグループは不要</label>
+      </div>
+      <div class="feedback" id="fb9"></div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="q-block" id="q10">
+      <div class="q-num">問題 10</div>
+      <div class="q-text">「重要なインスタンスを個別の物理ハードウェアに配置し、ハードウェア障害の影響を最小化したい（1グループあたり最大7台/AZ）」というケースに適したプレイスメントグループはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q10" value="a"> クラスター（Cluster）</label>
+        <label class="option-label"><input type="radio" name="q10" value="b"> スプレッド（Spread）</label>
+        <label class="option-label"><input type="radio" name="q10" value="c"> パーティション（Partition）</label>
+        <label class="option-label"><input type="radio" name="q10" value="d"> マルチAZ配置</label>
+      </div>
+      <div class="feedback" id="fb10"></div>
+    </div>
+
+    <div class="section-label">Auto Scaling</div>
+
+    <!-- Q11 -->
+    <div class="q-block" id="q11">
+      <div class="q-num">問題 11</div>
+      <div class="q-text">EC2 Auto Scaling の「予測スケーリング」の説明として正しいものはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q11" value="a"> CloudWatchアラームをトリガーにスケールイン／アウトする</label>
+        <label class="option-label"><input type="radio" name="q11" value="b"> 日時を指定して手動でスケール台数を変更する</label>
+        <label class="option-label"><input type="radio" name="q11" value="c"> 過去のトラフィックパターンをMLで分析し、事前にスケールする</label>
+        <label class="option-label"><input type="radio" name="q11" value="d"> 不健全なインスタンスを自動で置き換える</label>
+      </div>
+      <div class="feedback" id="fb11"></div>
+    </div>
+
+    <div class="section-label">マネージドサービス（Beanstalk / Outposts / Batch）</div>
+
+    <!-- Q12 -->
+    <div class="q-block" id="q12">
+      <div class="q-num">問題 12</div>
+      <div class="q-text">「開発者がインフラ管理なしにアプリケーションのコードをアップロードするだけでデプロイしたい」という要件に適したサービスはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q12" value="a"> AWS Lambda</label>
+        <label class="option-label"><input type="radio" name="q12" value="b"> AWS Elastic Beanstalk</label>
+        <label class="option-label"><input type="radio" name="q12" value="c"> AWS Batch</label>
+        <label class="option-label"><input type="radio" name="q12" value="d"> Amazon ECS</label>
+      </div>
+      <div class="feedback" id="fb12"></div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="q-block" id="q13">
+      <div class="q-num">問題 13</div>
+      <div class="q-text">「法規制上データを自社データセンターに置く必要があるが、AWSのサービスも使いたい」というケースに適したサービスはどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q13" value="a"> AWS Local Zones</label>
+        <label class="option-label"><input type="radio" name="q13" value="b"> AWS Wavelength</label>
+        <label class="option-label"><input type="radio" name="q13" value="c"> AWS Outposts</label>
+        <label class="option-label"><input type="radio" name="q13" value="d"> AWS Snowball</label>
+      </div>
+      <div class="feedback" id="fb13"></div>
+    </div>
+
+    <div class="section-label">Lambda</div>
+
+    <!-- Q14 -->
+    <div class="q-block" id="q14">
+      <div class="q-num">問題 14</div>
+      <div class="q-text">AWS Lambda の最大実行タイムアウト時間はどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q14" value="a"> 5分</label>
+        <label class="option-label"><input type="radio" name="q14" value="b"> 15分</label>
+        <label class="option-label"><input type="radio" name="q14" value="c"> 30分</label>
+        <label class="option-label"><input type="radio" name="q14" value="d"> 1時間</label>
+      </div>
+      <div class="feedback" id="fb14"></div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="q-block" id="q15">
+      <div class="q-num">問題 15</div>
+      <div class="q-text">「S3にファイルがアップロードされたとき自動的に画像変換処理を実行したい」。最も適した構成はどれか？</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q15" value="a"> S3 → EC2（常時起動）で処理</label>
+        <label class="option-label"><input type="radio" name="q15" value="b"> S3イベント通知 → Lambda でサーバーレスに処理</label>
+        <label class="option-label"><input type="radio" name="q15" value="c"> S3 → Elastic Beanstalk で処理</label>
+        <label class="option-label"><input type="radio" name="q15" value="d"> S3 → AWS Batch でバッチ処理（同期的に）</label>
+      </div>
+      <div class="feedback" id="fb15"></div>
+    </div>
+
+    <button type="button" class="submit-btn" id="submitBtn" onclick="submitQuiz()">採点する</button>
+
+  </form>
+
+</main>
+
+<script>
+const answers = {
+  q1: 'c', q2: 'b', q3: 'c', q4: 'b', q5: 'd',
+  q6: 'b', q7: 'b', q8: 'b', q9: 'c', q10: 'b',
+  q11: 'c', q12: 'b', q13: 'c', q14: 'b', q15: 'b'
+};
+
+const explanations = {
+  q1: '✓ AWSはデータセンターの物理セキュリティ・ハードウェア・ネットワーク基盤を担当します。IAM設定・OSパッチ・ファイアウォール設定はユーザー側の責任です。',
+  q2: '✓ 1つのリージョン（例：東京 ap-northeast-1）には通常3〜4つのAZがあります。AZはリージョン内の独立したデータセンター群です。',
+  q3: '✓ インメモリDBはメモリを大量に使うため、メモリ最適化（r6i, x2i）が適切です。',
+  q4: '✓ スポットインスタンスはAWSの余剰リソースを利用するため最大90%OFFですが、AWSが必要と判断すると中断されます。中断可能なバッチ処理・CI/CDに向いています。',
+  q5: '✓ Dedicated Hostは物理サーバーを専有し、既存のソフトウェアライセンス（BYOL）持込やコンプライアンス要件に対応します。',
+  q6: '✓ Savings Plansは使用量（金額）でコミットするため柔軟性が高く、Lambdaにも適用できます。RIと比べてインスタンスタイプの指定が緩いのが特徴です。',
+  q7: '✓ EBSはネットワーク越しにアタッチされるため、EC2を停止してもデータが保持されます。インスタンスストアはEC2に物理接続されており、停止するとデータが消えます。',
+  q8: '✓ セキュリティグループはインバウンドがデフォルト全拒否、アウトバウンドが全許可です。ステートフルなので、許可したインバウンドの応答トラフィックは自動的に許可されます。',
+  q9: '✓ クラスタープレイスメントグループは同一AZのラック付近に密集配置し、ノード間通信の低レイテンシ・高スループットを実現します。HPC・機械学習に最適です。',
+  q10: '✓ スプレッドは各インスタンスを別々の物理ハードウェアに配置し、1グループあたり最大7台/AZという制限があります。重要なインスタンスの独立性確保に最適です。',
+  q11: '✓ 予測スケーリングは過去のトラフィックをMLで分析し、負荷が増える前に事前スケールします。定期的な負荷変動（毎朝アクセス急増など）に効果的です。',
+  q12: '✓ Elastic BeanstalkはEC2・ELB・Auto Scaling・RDSなどのインフラを自動プロビジョニングします。コードをアップロードするだけでデプロイでき、開発者のインフラ管理負荷を削減します。',
+  q13: '✓ AWS OutpostsはAWSのハードウェアを自社データセンターに設置し、AWSと同じAPIを使えるようにします。法規制でデータを国内・自社施設に置く必要があるケースに対応します。',
+  q14: '✓ Lambdaの最大タイムアウトは15分です。15分を超える処理はEC2・AWS Batch・ECSなどを検討してください。',
+  q15: '✓ S3イベント通知でLambdaをトリガーするのが典型的なサーバーレスアーキテクチャです。EC2を常時起動するより大幅にコストを削減できます。'
+};
+
+const wrongExplanations = {
+  q1: '✗ AWSが担当するのは物理インフラ（ハードウェア・データセンター・ネットワーク基盤・ハイパーバイザー）です。OS・アプリ・IAM・ファイアウォールはユーザー責任です。',
+  q2: '✗ リージョンは地理的な場所（東京・バージニアなど）で、その中に複数のAZ（独立したデータセンター群）があります。通常1リージョンに3〜4つのAZが存在します。',
+  q3: '✗ インメモリDBはメモリを大量消費します。メモリ最適化ファミリー（r6i, x2i）が正解です。汎用はバランス型、コンピューティング最適化はCPU特化、ストレージ最適化はI/O特化です。',
+  q4: '✗ スポットインスタンスはAWSの余剰リソースを利用するため中断の可能性があります。最大90%OFFが特徴です。中断のないのはオンデマンドやRIです。',
+  q5: '✗ Dedicated Hostが正解です。RIは長期契約での割引、Savings Plansは使用量コミット型の割引、スポットは余剰リソース活用です。',
+  q6: '✗ Savings Plansは使用量（金額の枠）でコミットし、インスタンスタイプの縛りが緩く、Lambdaにも適用できます。RIは特定のインスタンスタイプ・AZを指定する必要があります。',
+  q7: '✗ EBSがデータを保持し、インスタンスストアはEC2停止でデータが消えます。インスタンスストアはEC2に物理接続された一時的な高速ストレージです。',
+  q8: '✗ セキュリティグループはEC2単位のファイアウォールで、インバウンドがデフォルト全拒否・アウトバウンドが全許可です。許可ルールのみ設定できます（拒否ルールは書けない）。ステートフルに動作します。',
+  q9: '✗ 低レイテンシのノード間通信にはクラスタープレイスメントグループが適切です。スプレッドは耐障害性優先、パーティションは大規模分散システム向けです。',
+  q10: '✗ スプレッドが正解です。クラスターは低レイテンシ優先でラック障害リスクあり、パーティションはHadoop等の大規模分散システム向けです。',
+  q11: '✗ 予測スケーリングはMLで過去データを分析して事前スケールします。CloudWatchアラームトリガーは「動的スケーリング」、日時指定は「スケジュールスケーリング」です。',
+  q12: '✗ Elastic Beanstalkが正解です。Lambdaはサーバーレスのコード実行、Batchは大規模バッチ処理、ECSはコンテナ管理サービスです。',
+  q13: '✗ AWS Outpostsが正解です。Local ZonesはAWSインフラの地理的拡張（低レイテンシ）、Wavelengthは5Gネットワーク向け、Snowballはデータ転送用です。',
+  q14: '✗ Lambdaのタイムアウト上限は15分です。それ以上の処理が必要な場合はEC2・AWS Batch・ECSなどを検討します。',
+  q15: '✗ S3イベント通知→Lambdaが最適です。EC2常時起動はコスト高、Beanstalkはウェブアプリ向け、Batchは大規模バッチ向けで同期的な即時処理には向きません。'
+};
+
+function submitQuiz() {
+  let score = 0;
+  const total = Object.keys(answers).length;
+
+  for (const [qId, correct] of Object.entries(answers)) {
+    const selected = document.querySelector(`input[name="${qId}"]:checked`);
+    const block = document.getElementById(qId);
+    const fb = document.getElementById(`fb${qId.slice(1)}`);
+    const labels = block.querySelectorAll('.option-label');
+
+    labels.forEach(label => {
+      const val = label.querySelector('input').value;
+      if (val === correct) label.classList.add('highlight-correct');
+    });
+
+    if (selected) {
+      const selectedLabel = selected.closest('.option-label');
+      if (selected.value === correct) {
+        score++;
+        selectedLabel.classList.add('correct-answer');
+        block.classList.add('correct');
+        fb.textContent = explanations[qId];
+        fb.className = 'feedback show correct';
+      } else {
+        selectedLabel.classList.add('wrong-answer');
+        block.classList.add('wrong');
+        fb.textContent = wrongExplanations[qId];
+        fb.className = 'feedback show wrong';
+      }
+    } else {
+      block.classList.add('wrong');
+      fb.textContent = '未回答 — ' + wrongExplanations[qId];
+      fb.className = 'feedback show wrong';
+    }
+
+    block.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
+  }
+
+  const banner = document.getElementById('scoreBanner');
+  banner.classList.add('show');
+  document.getElementById('scoreNum').textContent = `${score} / ${total}`;
+
+  let msg = '';
+  const pct = score / total;
+  if (pct >= 0.9) msg = '素晴らしい！Day 1 の内容をしっかり理解しています。';
+  else if (pct >= 0.7) msg = 'よくできました！間違えた問題の解説を確認しましょう。';
+  else if (pct >= 0.5) msg = 'もう少し！授業ノートを見直してから再挑戦しましょう。';
+  else msg = '授業ノートをじっくり復習してから再挑戦してみましょう。';
+
+  document.getElementById('scoreMsg').textContent = msg;
+  document.getElementById('submitBtn').disabled = true;
+  banner.scrollIntoView({ behavior: 'smooth' });
+}
+
+function retryQuiz() {
+  document.querySelectorAll('input[type="radio"]').forEach(r => {
+    r.checked = false;
+    r.disabled = false;
+  });
+  document.querySelectorAll('.q-block').forEach(b => {
+    b.classList.remove('correct', 'wrong');
+  });
+  document.querySelectorAll('.option-label').forEach(l => {
+    l.classList.remove('correct-answer', 'wrong-answer', 'highlight-correct');
+  });
+  document.querySelectorAll('.feedback').forEach(f => {
+    f.className = 'feedback';
+  });
+  document.getElementById('scoreBanner').classList.remove('show');
+  document.getElementById('submitBtn').disabled = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>

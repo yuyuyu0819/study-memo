@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 2 — ストレージ | AWS SAA-C03</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3347;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --green: #3ecf7a;
+      --yellow: #f5c842;
+      --red: #f76464;
+      --text: #e2e8f0;
+      --text-muted: #8892a4;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge-day {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .header-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .header-date {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ===== NAV BUTTONS ===== */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 32px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(79,142,247,0.08);
+    }
+
+    .nav-btn.disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
+
+    /* ===== TOC ===== */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 40px;
+    }
+
+    .toc-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .toc ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 0;
+      transition: color 0.15s;
+    }
+
+    .toc a:hover { color: var(--accent); }
+
+    .toc a::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .toc a:hover::before { background: var(--accent); }
+
+    /* ===== SECTIONS ===== */
+    section {
+      margin-bottom: 56px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-num {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3::before {
+      content: '';
+      width: 3px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 2px;
+      display: block;
+    }
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* ===== TABLES ===== */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead tr {
+      background: var(--surface2);
+    }
+
+    th {
+      padding: 10px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    /* ===== CODE ===== */
+    pre {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #a8d8a8;
+      margin: 16px 0;
+    }
+
+    code {
+      background: rgba(79,142,247,0.12);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 13px;
+    }
+
+    /* ===== CALLOUTS ===== */
+    .callout {
+      display: flex;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+    }
+
+    .callout.warn {
+      background: rgba(245,200,66,0.07);
+      border-color: rgba(245,200,66,0.3);
+    }
+
+    .callout.tip {
+      background: rgba(62,207,122,0.07);
+      border-color: rgba(62,207,122,0.3);
+    }
+
+    .callout.info {
+      background: rgba(79,142,247,0.07);
+      border-color: rgba(79,142,247,0.3);
+    }
+
+    .callout-icon { font-size: 18px; flex-shrink: 0; line-height: 1.6; }
+    .callout-body { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+    .callout-body strong { color: var(--text); }
+
+    /* ===== CARDS ===== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .card-body {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .stars { color: var(--yellow); font-size: 14px; margin-left: 4px; }
+
+    .discount {
+      background: rgba(62,207,122,0.15);
+      color: var(--green);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* ===== TOOLTIP ===== */
+    .tooltip-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .tooltip-wrap .tooltip-text {
+      visibility: hidden;
+      opacity: 0;
+      background: #2e3347;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent2);
+      width: 280px;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      transition: opacity 0.18s;
+      pointer-events: none;
+      font-weight: normal;
+    }
+
+    .tooltip-wrap .tooltip-text::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: var(--accent2);
+    }
+
+    .tooltip-wrap:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .tooltip-trigger {
+      border-bottom: 2px dotted var(--accent2);
+      color: var(--text);
+      cursor: help;
+      font-weight: 600;
+    }
+
+    /* ===== COMPARISON ===== */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .compare-card h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .compare-card li::before { content: '• '; color: var(--accent); }
+
+    /* ===== FOOTER NAV ===== */
+    .footer-nav {
+      border-top: 1px solid var(--border);
+      padding: 32px 32px 0;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 32px;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      width: 14.2%; /* 2/14 */
+      transition: width 0.4s;
+    }
+
+    /* ===== TOPIC PILLS ===== */
+    .topic-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .topic-pill {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+
+    .topic-pill.done {
+      background: rgba(62,207,122,0.1);
+      border-color: rgba(62,207,122,0.3);
+      color: var(--green);
+    }
+
+    /* ===== EDIT MODE ===== */
+    .edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .edit-btn.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(62,207,122,0.1);
+    }
+
+    body.edit-mode [data-editable] {
+      outline: 1px dashed rgba(79,142,247,0.4);
+      border-radius: 4px;
+      cursor: text;
+      min-height: 1em;
+    }
+    body.edit-mode [data-editable]:hover {
+      outline-color: var(--accent);
+      background: rgba(79,142,247,0.05);
+    }
+    body.edit-mode [data-editable]:focus {
+      outline: 2px solid var(--accent);
+      background: rgba(79,142,247,0.08);
+    }
+
+    .edit-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 999;
+    }
+    .edit-toast.show { opacity: 1; }
+  </style>
+</head>
+<body class="">
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <span class="badge-day">Day 2</span>
+    <span class="header-title">ストレージ</span>
+  </div>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span class="header-date">2026-04-12</span>
+    <button class="edit-btn" id="editToggle" onclick="toggleEditMode()"> 編集<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg> 編集</button>
+    <button class="edit-btn" id="saveFileBtn" onclick="saveToFile()" title="HTMLファイルに上書き保存" style="border-color: rgba(79,142,247,0.5); color: var(--accent);">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+      ファイル保存
+    </button>
+    <button class="edit-btn" onclick="resetEdits()" title="保存した編集をリセット" style="font-size:11px; padding:5px 10px;">
+      リセット
+    </button>
+  </div>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap">
+  <div class="progress-label">学習進捗 — Day 2 / 14</div>
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+</div>
+
+<!-- TOP NAV -->
+<div class="nav-bar">
+  <a href="day01.html" class="nav-btn">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    前の授業
+  </a>
+  <span style="font-size:13px; color: var(--text-muted);">Week 1 — サービス別対策</span>
+  <a href="day03.html" class="nav-btn">
+    次の授業
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </a>
+</div>
+
+<!-- MAIN -->
+<main class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-title">今日の内容</div>
+    <ul>
+      <li><a href="#s3">2.1 Amazon S3</a></li>
+      <li><a href="#ebs">2.2 Amazon EBS</a></li>
+      <li><a href="#efs">2.3 Amazon EFS</a></li>
+      <li><a href="#fsx">2.4 Amazon FSx</a></li>
+      <li><a href="#backup">2.5 AWS Backup</a></li>
+      <li><a href="#storagegateway">2.6 AWS Storage Gateway</a></li>
+      <li><a href="#compare">まとめ — ストレージサービス比較</a></li>
+    </ul>
+  </div>
+
+  <!-- TOPIC PILLS -->
+  <div class="topic-list">
+    <span class="topic-pill done">2.1 S3 ✓</span>
+    <span class="topic-pill done">2.2 EBS ✓</span>
+    <span class="topic-pill done">2.3 EFS ✓</span>
+    <span class="topic-pill done">2.4 FSx ✓</span>
+    <span class="topic-pill done">2.5 Backup ✓</span>
+    <span class="topic-pill done">2.6 Storage Gateway ✓</span>
+  </div>
+
+  <!-- ===== S3 ===== -->
+  <section id="s3">
+    <div class="section-header">
+      <span class="section-num">2.1</span>
+      <h2>Amazon S3 <span class="stars">★★★</span></h2>
+    </div>
+
+    <p data-editable="0"><strong>オブジェクトストレージ</strong>サービス。ファイルを「バケット」に「オブジェクト」として保存する。容量無制限、耐久性<strong>99.999999999%（イレブンナイン）</strong>が最大の特徴。</p>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body" data-editable="1"><strong>最頻出！</strong> S3はDay2の中でも最重要。ストレージクラス・ライフサイクル・アクセス制御は必ず出る。</div>
+    </div>
+
+    <h3>基本概念</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">バケット</div>
+        <div class="card-body" data-editable="2">オブジェクトを格納するコンテナ。名前はグローバルで一意。リージョンを選んで作成する。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">オブジェクト</div>
+        <div class="card-body" data-editable="3">保存するファイル本体（最大5TB）＋メタデータ。キー（パス）で識別する。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">オブジェクトキー</div>
+        <div class="card-body" data-editable="4"><code>photos/2024/cat.jpg</code> のようなパス文字列。ディレクトリは存在せず、キーに含まれるスラッシュで擬似表現する。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">バージョニング</div>
+        <div class="card-body" data-editable="5">同じキーのオブジェクトを上書きせず、全バージョンを保持できる。誤削除・誤上書きの復元に有効。</div>
+      </div>
+    </div>
+
+    <h3>ストレージクラス</h3>
+    <p data-editable="6">アクセス頻度とコストのバランスで選ぶ。<strong>取り出し時間・取り出し料金・最低保存期間</strong>の3点を比較すること。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>クラス</th><th>用途</th><th>取り出し時間</th><th>最低保存期間</th><th>特徴</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-editable="7"><strong>S3 Standard</strong></td>
+            <td data-editable="8">頻繁アクセス</td>
+            <td data-editable="9">即時</td>
+            <td data-editable="10">なし</td>
+            <td data-editable="11">デフォルト。高可用性（99.99%）</td>
+          </tr>
+          <tr>
+            <td data-editable="12"><strong>S3 Standard-IA</strong></td>
+            <td data-editable="13">低頻度アクセス</td>
+            <td data-editable="14">即時</td>
+            <td data-editable="15">30日</td>
+            <td data-editable="16">保存料安・取り出し料あり。3AZ冗長</td>
+          </tr>
+          <tr>
+            <td data-editable="17"><strong>S3 One Zone-IA</strong></td>
+            <td data-editable="18">低頻度・再作成可能データ</td>
+            <td data-editable="19">即時</td>
+            <td data-editable="20">30日</td>
+            <td data-editable="21">1AZのみ。さらに安価。AZ障害で消失リスクあり</td>
+          </tr>
+          <tr>
+            <td data-editable="22"><strong>S3 Intelligent-Tiering</strong></td>
+            <td data-editable="23">アクセスパターン不明</td>
+            <td data-editable="24">即時〜数時間</td>
+            <td data-editable="25">なし</td>
+            <td data-editable="26">自動でクラスを最適化。監視料金あり</td>
+          </tr>
+          <tr>
+            <td data-editable="27"><strong>S3 Glacier Instant Retrieval</strong></td>
+            <td data-editable="28">アーカイブ・年1回程度</td>
+            <td data-editable="29">即時</td>
+            <td data-editable="30">90日</td>
+            <td data-editable="31">安価なアーカイブで即時取得も可</td>
+          </tr>
+          <tr>
+            <td data-editable="32"><strong>S3 Glacier Flexible Retrieval</strong></td>
+            <td data-editable="33">アーカイブ</td>
+            <td data-editable="34">数分〜12時間</td>
+            <td data-editable="35">90日</td>
+            <td data-editable="36">旧Glacier。急ぎでない長期保存に最適</td>
+          </tr>
+          <tr>
+            <td data-editable="37"><strong>S3 Glacier Deep Archive</strong></td>
+            <td data-editable="38">超長期アーカイブ</td>
+            <td data-editable="39">12〜48時間</td>
+            <td data-editable="40">180日</td>
+            <td data-editable="41">最安値。7〜10年保存の規制対応に</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>ライフサイクルポリシー</h3>
+    <p data-editable="42">時間の経過に応じてストレージクラスを自動で移行・削除するルール。コスト最適化の定番手段。</p>
+    <pre>作成直後         → S3 Standard（頻繁アクセス）
+30日後           → S3 Standard-IA（アクセス減少）
+90日後           → S3 Glacier Flexible Retrieval（アーカイブ）
+365日後          → 自動削除</pre>
+
+    <h3>アクセス制御</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>手段</th><th>設定先</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-editable="43"><strong>バケットポリシー</strong></td>
+            <td data-editable="44">バケット単位（JSON）</td>
+            <td data-editable="45">クロスアカウントアクセス、IP制限、パブリック公開など</td>
+          </tr>
+          <tr>
+            <td data-editable="46"><strong>IAMポリシー</strong></td>
+            <td data-editable="47">IAMユーザー・ロール</td>
+            <td data-editable="48">自アカウント内のユーザーに権限を付与</td>
+          </tr>
+          <tr>
+            <td data-editable="49"><strong>ACL（非推奨）</strong></td>
+            <td data-editable="50">オブジェクト/バケット</td>
+            <td data-editable="51">レガシー設定。現在はバケットポリシー推奨</td>
+          </tr>
+          <tr>
+            <td data-editable="52"><strong>S3 Block Public Access</strong></td>
+            <td data-editable="53">アカウント/バケット</td>
+            <td data-editable="54">パブリックアクセスを強制的にブロック。デフォルトON</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="55">「CloudFront経由のみS3にアクセス許可したい」→ <strong>OAC（Origin Access Control）</strong> を使う。バケットポリシーでCloudFrontのみ許可し、S3をプライベートのまま公開できる。</div>
+    </div>
+
+    <h3>その他の重要機能</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>機能</th><th>概要</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-editable="56"><strong>Transfer Acceleration</strong></td>
+            <td data-editable="57">CloudFrontのエッジロケーション経由でアップロードを高速化。遠隔地からのアップロードに有効</td>
+          </tr>
+          <tr>
+            <td data-editable="58"><strong>マルチパートアップロード</strong></td>
+            <td data-editable="59">大きなファイルを分割して並列アップロード。100MB以上で推奨、5GB以上で必須</td>
+          </tr>
+          <tr>
+            <td data-editable="60"><strong>レプリケーション（CRR/SRR）</strong></td>
+            <td data-editable="61"><span class="tooltip-wrap"><span class="tooltip-trigger">CRR</span><span class="tooltip-text">Cross-Region Replication。異なるリージョン間でオブジェクトを自動レプリカ。DR（災害対策）や低レイテンシアクセスに使用。</span></span>は別リージョン・<span class="tooltip-wrap"><span class="tooltip-trigger">SRR</span><span class="tooltip-text">Same-Region Replication。同一リージョン内の別バケットへ複製。ログの集約やテスト環境への複製に使用。</span></span>は同リージョン。バージョニングが前提</td>
+          </tr>
+          <tr>
+            <td data-editable="62"><strong>S3 Select</strong></td>
+            <td data-editable="63">CSVやJSONの中から必要な行だけSQLで取得。データ転送量・処理コストを削減</td>
+          </tr>
+          <tr>
+            <td data-editable="64"><strong>静的ウェブサイトホスティング</strong></td>
+            <td data-editable="65">S3バケットから静的HTML/CSS/JSを直接配信できる。独自ドメインはRoute 53と組み合わせる</td>
+          </tr>
+          <tr>
+            <td data-editable="66"><strong>イベント通知</strong></td>
+            <td data-editable="67">オブジェクトの作成・削除をトリガーにSNS・SQS・Lambdaへ通知できる</td>
+          </tr>
+          <tr>
+            <td data-editable="68"><strong>暗号化</strong></td>
+            <td data-editable="69">SSE-S3（S3管理キー）/ SSE-KMS（KMS管理）/ SSE-C（顧客管理）/ クライアントサイド</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== EBS ===== -->
+  <section id="ebs">
+    <div class="section-header">
+      <span class="section-num">2.2</span>
+      <h2>Amazon EBS <span class="stars">★★★</span></h2>
+    </div>
+
+    <p data-editable="70">EC2インスタンスにアタッチする<strong>ブロックストレージ</strong>。EC2のHDD/SSDに相当する。<strong>同一AZ内でのみ</strong>使用可能（AZをまたいでアタッチ不可）。</p>
+
+    <div class="callout info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body" data-editable="71">WebエンジニアにはOSのディスクドライブそのもの、と考えると分かりやすい。EC2インスタンスを起動するとき、必ずルートボリューム（起動ドライブ）としてEBSが使われる。</div>
+    </div>
+
+    <h3>ボリュームタイプ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>タイプ</th><th>種類</th><th>最大IOPS</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-editable="72"><strong>gp3</strong></td>
+            <td data-editable="73">汎用SSD（推奨）</td>
+            <td data-editable="74">16,000</td>
+            <td data-editable="75">ほとんどのワークロード。gp2の後継でコスト効率が良い</td>
+          </tr>
+          <tr>
+            <td data-editable="76"><strong>gp2</strong></td>
+            <td data-editable="77">汎用SSD（旧）</td>
+            <td data-editable="78">16,000</td>
+            <td data-editable="79">汎用。容量に比例してIOPSが変動する仕様</td>
+          </tr>
+          <tr>
+            <td data-editable="80"><strong>io2 Block Express</strong></td>
+            <td data-editable="81">プロビジョンドIOPS SSD</td>
+            <td data-editable="82">256,000</td>
+            <td data-editable="83">高I/Oが必要なRDS・Oracle。マルチアタッチ対応</td>
+          </tr>
+          <tr>
+            <td data-editable="84"><strong>io1</strong></td>
+            <td data-editable="85">プロビジョンドIOPS SSD</td>
+            <td data-editable="86">64,000</td>
+            <td data-editable="87">高I/O。io2より古いが同様の用途</td>
+          </tr>
+          <tr>
+            <td data-editable="88"><strong>st1</strong></td>
+            <td data-editable="89">スループット最適化HDD</td>
+            <td data-editable="90">—</td>
+            <td data-editable="91">大容量シーケンシャル読み書き。ログ・ビッグデータ</td>
+          </tr>
+          <tr>
+            <td data-editable="92"><strong>sc1</strong></td>
+            <td data-editable="93">コールドHDD</td>
+            <td data-editable="94">—</td>
+            <td data-editable="95">アクセス頻度が最も低いデータ。最安値</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body" data-editable="96"><strong>試験ポイント：</strong> HDD（st1 / sc1）は<strong>ルートボリュームに使用不可</strong>。また、1つのEBSは基本1つのEC2にのみアタッチ可能。<strong>io1/io2のみマルチアタッチ</strong>（複数EC2へ同時アタッチ）が可能。</div>
+    </div>
+
+    <h3>スナップショット</h3>
+    <p data-editable="97">EBSボリュームのある時点でのバックアップ。S3に増分保存される（変更差分のみ保存するため、2回目以降は高速・安価）。</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">AZ間移動</div>
+        <div class="card-body" data-editable="98">スナップショット → 別AZで新ボリュームを作成。これがEBSをAZ間で「移動」する唯一の方法。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">リージョン間コピー</div>
+        <div class="card-body" data-editable="99">スナップショットを別リージョンへコピー可能。DR（災害対策）や移行に使う。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">AMI作成</div>
+        <div class="card-body" data-editable="100">スナップショットからAMI（マシンイメージ）を作成し、同じ設定のEC2を複製できる。</div>
+      </div>
+    </div>
+
+    <h3>暗号化</h3>
+    <p data-editable="101">EBS暗号化を有効にすると、ボリューム・スナップショット・データ転送がすべて暗号化される。<strong>KMS</strong>でキーを管理。暗号化済みスナップショットから作成したボリュームも暗号化される。</p>
+  </section>
+
+  <!-- ===== EFS ===== -->
+  <section id="efs">
+    <div class="section-header">
+      <span class="section-num">2.3</span>
+      <h2>Amazon EFS <span class="stars">★★★</span></h2>
+    </div>
+
+    <p data-editable="102"><strong>複数のEC2から同時にマウント</strong>できるフルマネージドの<span class="tooltip-wrap"><span class="tooltip-trigger">NFS</span><span class="tooltip-text">Network File System。ネットワーク経由でファイルシステムを共有するプロトコル。Linuxで標準的に使われる。</span></span>ファイルシステム。EBSが「1対1」なのに対し、EFSは「1対多」の共有ストレージ。<strong>Linuxのみ</strong>対応。オンプレミスからの以降ではなく、新規システムをawsで作成することが目的</p>
+
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4 style="color: var(--text-muted);">EBS</h4>
+        <ul>
+          <li>1つのEC2にアタッチ（基本）</li>
+          <li>同一AZ内のみ</li>
+          <li>ブロックストレージ</li>
+          <li>WindowsもLinuxも対応</li>
+        </ul>
+      </div>
+      <div class="compare-card" style="border-color: rgba(79,142,247,0.3);">
+        <h4 style="color: var(--accent);">EFS</h4>
+        <ul>
+          <li>複数EC2から同時マウント</li>
+          <li>複数AZ・リージョンをまたげる</li>
+          <li>ファイルストレージ（NFS）</li>
+          <li>Linuxのみ</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>ストレージクラス（EFS）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>クラス</th><th>説明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-editable="103"><strong>EFS Standard</strong></td><td data-editable="104">頻繁にアクセスするデータ。マルチAZ冗長。</td></tr>
+          <tr><td data-editable="105"><strong>EFS Standard-IA</strong></td><td data-editable="106">アクセス頻度が低いデータ。保存コスト削減。取り出し料金あり。</td></tr>
+          <tr><td data-editable="107"><strong>EFS One Zone</strong></td><td data-editable="108">1AZのみ。開発環境など可用性より低コストを優先するケース。</td></tr>
+          <tr><td data-editable="109"><strong>EFS One Zone-IA</strong></td><td data-editable="110">1AZ＋低頻度アクセス。最安値。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>パフォーマンスモード</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">汎用モード（デフォルト）</div>
+        <div class="card-body" data-editable="111">レイテンシが低い。Webサーバー・CMSなど一般的なワークロードに適す。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">最大I/Oモード</div>
+        <div class="card-body" data-editable="112">高スループット・高並列処理。ビッグデータ解析・メディア処理など。レイテンシはやや高い。</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="113">「Auto Scalingで複数のEC2インスタンスが同じファイルを共有したい」→ <strong>EFS</strong> が答え。EBSでは不可能（基本1対1）。</div>
+    </div>
+  </section>
+
+  <!-- ===== FSx ===== -->
+  <section id="fsx">
+    <div class="section-header">
+      <span class="section-num">2.4</span>
+      <h2>Amazon FSx <span class="stars">★★</span></h2>
+    </div>
+
+    <p data-editable="114">特定のユースケースに最適化された<strong>フルマネージドのサードパーティファイルシステム</strong>。EFSがLinux向けNFSなのに対し、FSxはWindowsやHPC向けのより高機能なシステムを提供する。オンプレミスのシステムをクラウドに移行させるサービス。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>種類</th><th>プロトコル</th><th>特徴・ユースケース</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-editable="115"><strong>FSx for Windows File Server</strong></td>
+            <td data-editable="116">SMB</td>
+            <td data-editable="117">Windows環境にネイティブ対応。Active Directory統合。SharePointやSQL Serverのファイル共有に。</td>
+          </tr>
+          <tr>
+            <td data-editable="118"><strong>FSx for Lustre</strong></td>
+            <td data-editable="119">Lustre</td>
+            <td data-editable="120">超高速ファイルシステム。ML・HPC・動画処理。S3とシームレスに連携（S3をバックエンドに使える）。</td>
+          </tr>
+          <tr>
+            <td data-editable="121"><strong>FSx for NetApp ONTAP</strong></td>
+            <td data-editable="122">NFS・SMB・iSCSI</td>
+            <td data-editable="123">オンプレミスのNetApp ONTAPをクラウドへ移行したいケース。マルチプロトコル対応。</td>
+          </tr>
+          <tr>
+            <td data-editable="124"><strong>FSx for OpenZFS</strong></td>
+            <td data-editable="125">NFS</td>
+            <td data-editable="126">ZFSベース。高速スナップショット・圧縮・重複排除。Linuxアプリの移行向け。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="127">試験でのキーワード：「Windows環境」「Active Directory」→ <strong>FSx for Windows</strong>。「HPC・機械学習・S3と連携」→ <strong>FSx for Lustre</strong>。</div>
+    </div>
+  </section>
+
+  <!-- ===== BACKUP ===== -->
+  <section id="backup">
+    <div class="section-header">
+      <span class="section-num">2.5</span>
+      <h2>AWS Backup <span class="stars">★★</span></h2>
+    </div>
+
+    <p data-editable="128">複数のAWSサービスのバックアップを<strong>一元管理</strong>するフルマネージドサービス。各サービスで個別にバックアップを設定する手間を省き、ポリシーベースで自動化できる。</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">対応サービス</div>
+        <div class="card-body" data-editable="129">EBS・S3・EFS・RDS・Aurora・DynamoDB・FSx・EC2・Storage Gateway など幅広くカバー。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">バックアッププラン</div>
+        <div class="card-body" data-editable="130">いつ（スケジュール）・どこに（保存先）・いつまで（保持期間）を設定するポリシー。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">クロスリージョン・クロスアカウント</div>
+        <div class="card-body" data-editable="131">別リージョン・別AWSアカウントへのバックアップコピーが可能。DR対策に有効。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">AWS Organizations連携</div>
+        <div class="card-body" data-editable="132">複数アカウントのバックアップポリシーを組織全体で統一管理できる。</div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="133">「複数のAWSサービスのバックアップを一元化・自動化したい」→ <strong>AWS Backup</strong>。サービスごとのバックアップ機能ではなく、一元管理がポイント。</div>
+    </div>
+  </section>
+
+  <!-- ===== STORAGE GATEWAY ===== -->
+  <section id="storagegateway">
+    <div class="section-header">
+      <span class="section-num">2.6</span>
+      <h2>AWS Storage Gateway <span class="stars">★★</span></h2>
+    </div>
+
+    <p data-editable="134">オンプレミスのアプリとAWSストレージを<strong>シームレスにつなぐハイブリッドストレージ</strong>サービス。オンプレミス側にゲートウェイ（仮想アプライアンス）を設置し、クラウドへの透過的なアクセスを実現する。</p>
+
+    <div class="callout info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body" data-editable="135">オンプレミスのサーバーからは「いつもの共有フォルダ」や「いつものテープドライブ」に見えるが、実際のデータはAWS（S3・Glacier等）に保存される仕組み。</div>
+    </div>
+
+    <h3>4種類のゲートウェイ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>種類</th><th>プロトコル</th><th>バックエンド</th><th>ユースケース</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-editable="136"><strong>S3 File Gateway</strong></td>
+            <td data-editable="137">NFS / SMB</td>
+            <td data-editable="138">S3</td>
+            <td data-editable="139">オンプレミスのファイルサーバーをS3に移行。ファイルI/FでS3にアクセスできる。</td>
+          </tr>
+          <tr>
+            <td data-editable="140"><strong>FSx File Gateway</strong></td>
+            <td data-editable="141">SMB</td>
+            <td data-editable="142">FSx for Windows</td>
+            <td data-editable="143">Windows環境のファイル共有をFSxへ。オンプレミスのSMBクライアントに低レイテンシキャッシュを提供。</td>
+          </tr>
+          <tr>
+            <td data-editable="144"><strong>Volume Gateway</strong></td>
+            <td data-editable="145">iSCSI</td>
+            <td data-editable="146">S3（スナップショット）</td>
+            <td data-editable="147">オンプレの<span class="tooltip-wrap"><span class="tooltip-trigger">iSCSI</span><span class="tooltip-text">ブロックストレージをネットワーク経由でアクセスするプロトコル。SANストレージなどで使われる。</span></span>ブロックストレージをS3にバックアップ。<br>・Storedモード: データはオンプレに保存、S3にバックアップ<br>・Cachedモード: データはS3が主、オンプレはキャッシュのみ</td>
+          </tr>
+          <tr>
+            <td data-editable="148"><strong>Tape Gateway</strong></td>
+            <td data-editable="149">iSCSI（VTL）</td>
+            <td data-editable="150">S3 / Glacier</td>
+            <td data-editable="151">テープバックアップをS3/Glacierへ移行。既存のテープライブラリソフト（Veeam等）をそのまま使える。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="152">試験キーワード：「オンプレミスとAWSのハイブリッド」「既存アプリを変更せずクラウドに移行」→ <strong>Storage Gateway</strong>。「テープバックアップをクラウドへ」→ <strong>Tape Gateway</strong>。</div>
+    </div>
+  </section>
+
+  <!-- ===== COMPARE ===== -->
+  <section id="compare">
+    <div class="section-header">
+      <span class="section-num">まとめ</span>
+      <h2>ストレージサービス比較</h2>
+    </div>
+
+    <p data-editable="153">サービス選択問題では「どのタイプのストレージか」「誰がアクセスするか」「どこから使うか」の3軸で判断する。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>サービス</th><th>種類</th><th>アクセス元</th><th>OS</th><th>キーワード</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-editable="154"><strong>S3</strong></td>
+            <td data-editable="155">オブジェクト</td>
+            <td data-editable="156">HTTP/S・アプリ・インターネット</td>
+            <td data-editable="157">問わず</td>
+            <td data-editable="158">無制限・11ナイン・アーカイブ・静的Web</td>
+          </tr>
+          <tr>
+            <td data-editable="159"><strong>EBS</strong></td>
+            <td data-editable="160">ブロック</td>
+            <td data-editable="161">EC2（同一AZ・1台）</td>
+            <td data-editable="162">Win/Linux</td>
+            <td data-editable="163">OSディスク・高IOPS・スナップショット</td>
+          </tr>
+          <tr>
+            <td data-editable="164"><strong>EFS</strong></td>
+            <td data-editable="165">ファイル（NFS）</td>
+            <td data-editable="166">複数EC2（マルチAZ）</td>
+            <td data-editable="167">Linuxのみ</td>
+            <td data-editable="168">共有FS・Auto Scaling・マウント</td>
+          </tr>
+          <tr>
+            <td data-editable="169"><strong>FSx for Windows</strong></td>
+            <td data-editable="170">ファイル（SMB）</td>
+            <td data-editable="171">複数EC2・オンプレ</td>
+            <td data-editable="172">Windows</td>
+            <td data-editable="173">Active Directory・Windows共有</td>
+          </tr>
+          <tr>
+            <td data-editable="174"><strong>FSx for Lustre</strong></td>
+            <td data-editable="175">ファイル（Lustre）</td>
+            <td data-editable="176">EC2・HPC</td>
+            <td data-editable="177">Linux</td>
+            <td data-editable="178">超高速・ML・HPC・S3連携</td>
+          </tr>
+          <tr>
+            <td data-editable="179"><strong>Storage Gateway</strong></td>
+            <td data-editable="180">ハイブリッド</td>
+            <td data-editable="181">オンプレミス</td>
+            <td data-editable="182">問わず</td>
+            <td data-editable="183">移行・ハイブリッド・テープ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body" data-editable="184">
+        <strong>よく引っかかる選択肢：</strong><br>
+        ・「複数EC2で共有」→ EBS<strong>ではなく</strong>EFS（EBSは基本1台専用）<br>
+        ・「Windows共有フォルダ」→ EFS<strong>ではなく</strong>FSx for Windows（EFSはLinux専用）<br>
+        ・「オンプレからS3へ自動バックアップ」→ Storage Gateway（オンプレ側のプロトコルをそのまま使える）
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER NAV -->
+<div class="footer-nav">
+  <a href="day01.html" class="nav-btn">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    前の授業: コンピューティング
+  </a>
+  <a href="day03.html" class="nav-btn">
+    次の授業: ネットワーク
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </a>
+</div>
+
+<div class="edit-toast show" id="editToast">一時保存しました（ファイル保存は「ファイル保存」ボタン）</div>
+
+<script>
+(function () {
+  const PAGE_KEY = 'day02_edits';
+  const SELECTORS = 'p, .card-body, .callout-body, td';
+  let editables = [];
+
+  function initEditables() {
+    editables = Array.from(document.querySelectorAll(SELECTORS));
+    editables.forEach((el, i) => el.setAttribute('data-editable', i));
+  }
+
+  function saveToLocalStorage() {
+    const map = {};
+    editables.forEach((el, i) => { map[i] = el.innerHTML; });
+    localStorage.setItem(PAGE_KEY, JSON.stringify(map));
+  }
+
+  function loadFromLocalStorage() {
+    const raw = localStorage.getItem(PAGE_KEY);
+    if (!raw) return;
+    try {
+      const map = JSON.parse(raw);
+      editables.forEach((el, i) => {
+        if (map[i] !== undefined) el.innerHTML = map[i];
+      });
+    } catch (e) { /* 無視 */ }
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('editToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  window.toggleEditMode = function () {
+    const body = document.body;
+    const btn = document.getElementById('editToggle');
+    const isEdit = body.classList.toggle('edit-mode');
+    editables.forEach(el => { el.contentEditable = isEdit ? 'true' : 'false'; });
+    btn.classList.toggle('active', isEdit);
+    btn.childNodes.forEach(n => {
+      if (n.nodeType === Node.TEXT_NODE) n.textContent = isEdit ? ' 完了' : ' 編集';
+    });
+    if (isEdit) {
+      showToast('編集モード ON — クリックして編集できます');
+    } else {
+      saveToLocalStorage();
+      showToast('一時保存しました（ファイル保存は「ファイル保存」ボタン）');
+    }
+  };
+
+  window.saveToFile = async function () {
+    if (document.body.classList.contains('edit-mode')) toggleEditMode();
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    clone.classList.remove('edit-mode');
+    const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+    if ('showSaveFilePicker' in window) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: 'day02.html',
+          types: [{ description: 'HTML File', accept: { 'text/html': ['.html'] } }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(html);
+        await writable.close();
+        localStorage.removeItem(PAGE_KEY);
+        showToast('ファイルに保存しました ✓ git commit できます');
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+    }
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'day02.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('ダウンロードしました（元のファイルと差し替えてください）');
+  };
+
+  window.resetEdits = function () {
+    if (!confirm('編集内容をすべてリセットしますか？')) return;
+    localStorage.removeItem(PAGE_KEY);
+    location.reload();
+  };
+
+  initEditables();
+  loadFromLocalStorage();
+})();
+</script>
+
+
+</body></html>

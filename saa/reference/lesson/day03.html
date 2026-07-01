@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 3 — ネットワーク | AWS SAA-C03</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3347;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --green: #3ecf7a;
+      --yellow: #f5c842;
+      --red: #f76464;
+      --text: #e2e8f0;
+      --text-muted: #8892a4;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge-day {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .header-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .header-date {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ===== NAV BUTTONS ===== */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 32px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(79,142,247,0.08);
+    }
+
+    .nav-btn.disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 32px 80px;
+    }
+
+    /* ===== TOC ===== */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 40px;
+    }
+
+    .toc-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .toc ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 0;
+      transition: color 0.15s;
+    }
+
+    .toc a:hover { color: var(--accent); }
+
+    .toc a::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .toc a:hover::before { background: var(--accent); }
+
+    /* ===== SECTIONS ===== */
+    section {
+      margin-bottom: 56px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-num {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3::before {
+      content: '';
+      width: 3px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 2px;
+      display: block;
+    }
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* ===== TABLES ===== */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead tr {
+      background: var(--surface2);
+    }
+
+    th {
+      padding: 10px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    /* ===== CODE ===== */
+    pre {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #a8d8a8;
+      margin: 16px 0;
+    }
+
+    code {
+      background: rgba(79,142,247,0.12);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Cascadia Code', monospace;
+      font-size: 13px;
+    }
+
+    /* ===== CALLOUTS ===== */
+    .callout {
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin: 20px 0;
+      display: flex;
+      gap: 12px;
+      font-size: 14px;
+      border: 1px solid;
+    }
+
+    .callout-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .callout-body strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .callout.tip {
+      background: rgba(62,207,122,0.07);
+      border-color: rgba(62,207,122,0.3);
+      color: #b5f5d0;
+    }
+
+    .callout.warn {
+      background: rgba(245,200,66,0.07);
+      border-color: rgba(245,200,66,0.3);
+      color: #fce9a0;
+    }
+
+    .callout.info {
+      background: rgba(79,142,247,0.07);
+      border-color: rgba(79,142,247,0.3);
+      color: #b3ceff;
+    }
+
+    /* ===== CARDS ===== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      transition: border-color 0.18s;
+    }
+
+    .card:hover { border-color: var(--accent); }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .card-body {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ===== STARS ===== */
+    .stars { color: var(--yellow); font-size: 13px; }
+
+    /* ===== TOOLTIP ===== */
+    .tooltip-wrap {
+      position: relative;
+      display: inline;
+    }
+
+    .tooltip-wrap .tooltip-text {
+      visibility: hidden;
+      opacity: 0;
+      background: #2e3347;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent2);
+      width: 280px;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      transition: opacity 0.18s;
+      pointer-events: none;
+      font-weight: normal;
+    }
+
+    .tooltip-wrap .tooltip-text::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: var(--accent2);
+    }
+
+    .tooltip-wrap:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .tooltip-trigger {
+      border-bottom: 2px dotted var(--accent2);
+      color: var(--text);
+      cursor: help;
+      font-weight: 600;
+    }
+
+    /* ===== COMPARE GRID ===== */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .compare-card h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .compare-card li::before { content: '• '; color: var(--accent); }
+
+    /* ===== FOOTER NAV ===== */
+    .footer-nav {
+      border-top: 1px solid var(--border);
+      padding: 32px 32px 0;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 32px;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      width: 21.4%; /* 3/14 */
+      transition: width 0.4s;
+    }
+
+    /* ===== TOPIC PILLS ===== */
+    .topic-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .topic-pill {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+
+    .topic-pill.done {
+      background: rgba(62,207,122,0.1);
+      border-color: rgba(62,207,122,0.3);
+      color: var(--green);
+    }
+
+    /* ===== EDIT MODE ===== */
+    .edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .edit-btn.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(62,207,122,0.1);
+    }
+
+    body.edit-mode [data-editable] {
+      outline: 1px dashed rgba(79,142,247,0.4);
+      border-radius: 4px;
+      cursor: text;
+      min-height: 1em;
+    }
+    body.edit-mode [data-editable]:hover {
+      outline-color: var(--accent);
+      background: rgba(79,142,247,0.05);
+    }
+    body.edit-mode [data-editable]:focus {
+      outline: 2px solid var(--accent);
+      background: rgba(79,142,247,0.08);
+    }
+
+    .edit-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 999;
+    }
+    .edit-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <span class="badge-day">Day 3</span>
+    <span class="header-title">ネットワーク</span>
+  </div>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span class="header-date">2026-04-17</span>
+    <button class="edit-btn" id="editToggle" onclick="toggleEditMode()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+      編集
+    </button>
+    <button class="edit-btn" onclick="saveToFile()" title="HTMLファイルに上書き保存" style="border-color: rgba(79,142,247,0.5); color: var(--accent);">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+      ファイル保存
+    </button>
+    <button class="edit-btn" onclick="resetEdits()" title="保存した編集をリセット" style="font-size:11px; padding:5px 10px;">リセット</button>
+  </div>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-bar-wrap">
+  <div class="progress-label">学習進捗 — Day 3 / 14</div>
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+</div>
+
+<!-- TOP NAV -->
+<div class="nav-bar">
+  <a href="day02.html" class="nav-btn">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    前の授業
+  </a>
+  <span style="font-size:13px; color: var(--text-muted);">Week 1 — サービス別対策</span>
+  <a href="day04.html" class="nav-btn">
+    次の授業
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </a>
+</div>
+
+<!-- MAIN -->
+<main class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-title">今日の内容</div>
+    <ul>
+      <li><a href="#vpc">3.1 Amazon VPC</a></li>
+      <li><a href="#elb">3.2 Amazon ELB</a></li>
+      <li><a href="#route53">3.3 Amazon Route 53</a></li>
+      <li><a href="#cloudfront">3.4 Amazon CloudFront / AWS Global Accelerator</a></li>
+    </ul>
+  </div>
+
+  <!-- TOPIC PILLS -->
+  <div class="topic-list">
+    <span class="topic-pill done">3.1 Amazon VPC ✓</span>
+    <span class="topic-pill done">3.2 Amazon ELB ✓</span>
+    <span class="topic-pill done">3.3 Amazon Route 53 ✓</span>
+    <span class="topic-pill done">3.4 CloudFront / Global Accelerator ✓</span>
+  </div>
+
+  <!-- ===== 3.1 VPC ===== -->
+  <section id="vpc">
+    <div class="section-header">
+      <span class="section-num">3.1</span>
+      <h2>Amazon VPC <span class="stars">★★★</span></h2>
+    </div>
+
+    <p data-editable="0">AWS上に作る「自分専用の仮想ネットワーク」。EC2・RDS などすべてのリソースはVPC内に配置される。</p>
+
+    <pre>AWS アカウント
+└── VPC（例: 10.0.0.0/16）
+    ├── パブリックサブネット（10.0.1.0/24）  ← インターネットに出られる
+    │   └── EC2（Webサーバー）
+    └── プライベートサブネット（10.0.2.0/24）← インターネットに出られない
+        └── RDS（DBサーバー）</pre>
+
+    <h3>主要コンポーネント</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>コンポーネント</th><th>役割</th><th>ポイント</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>サブネット</strong></td><td data-editable="1">VPCをさらに分割した小さなネットワーク</td><td data-editable="2">AZ単位で作成する</td></tr>
+          <tr><td><strong>インターネットゲートウェイ（IGW）</strong></td><td data-editable="3">VPCとインターネットの出入口</td><td data-editable="4">パブリックサブネットに必須</td></tr>
+          <tr><td><strong>ルートテーブル</strong></td><td data-editable="5">どこ宛の通信をどこに転送するかの表</td><td data-editable="6">サブネットに紐付ける</td></tr>
+          <tr><td><strong>セキュリティグループ（SG）</strong></td><td data-editable="7">EC2単位のファイアウォール（ステートフル）</td><td data-editable="8">許可ルールのみ設定</td></tr>
+          <tr><td><strong>ネットワークACL（NACL）</strong></td><td data-editable="9">サブネット単位のファイアウォール（ステートレス）</td><td data-editable="10">許可・拒否両方設定可</td></tr>
+          <tr><td><strong>NATゲートウェイ</strong></td><td data-editable="11">プライベートサブネットからインターネットへの一方向出口</td><td data-editable="12">パブリックサブネットに配置</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>セキュリティグループ vs ネットワークACL</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th></th><th>セキュリティグループ</th><th>ネットワークACL</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>適用単位</td><td data-editable="13"><strong>EC2（ENI）</strong></td><td data-editable="14"><strong>サブネット</strong></td></tr>
+          <tr><td>ステート</td><td data-editable="15"><strong>ステートフル</strong>（戻りの通信は自動許可）</td><td data-editable="16"><strong>ステートレス</strong>（戻りも明示的に許可が必要）</td></tr>
+          <tr><td>ルールの種類</td><td data-editable="17">許可のみ</td><td data-editable="18">許可 + 拒否</td></tr>
+          <tr><td>ルールの評価</td><td data-editable="19">全ルールを評価</td><td data-editable="20">番号順（小さい順）に評価、最初にマッチで確定</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body" data-editable="21">
+        <strong>試験ポイント</strong>
+        「特定IPを明示的にブロックしたい」→ <strong>NACL</strong>（SGは拒否ルールを書けない）
+      </div>
+    </div>
+
+    <h3>VPC間・オンプレミス接続</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>接続方式</th><th>概要</th><th>使いどころ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>VPCピアリング</strong></td><td data-editable="22">2つのVPCを直接つなぐ</td><td data-editable="23">同一・別アカウント間でも可。推移的ルーティング不可</td></tr>
+          <tr><td><strong>AWS Transit Gateway</strong></td><td data-editable="24">複数VPCをハブ経由で一元管理</td><td data-editable="25">VPCが多い場合のスター型接続</td></tr>
+          <tr><td><strong>VPN（Site-to-Site）</strong></td><td data-editable="26">インターネット経由の暗号化接続（IPSec）</td><td data-editable="27">オンプレ↔AWSの低コスト接続</td></tr>
+          <tr><td><strong>AWS Direct Connect</strong></td><td data-editable="28">専用線でオンプレ↔AWSを接続</td><td data-editable="29">高帯域・低レイテンシ・安定性重視</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="30">
+        <strong>試験ポイント</strong><br>
+        VPCピアリングは「推移的ルーティング不可」= A-B-C がつながっていてもA-Cは通信できない<br>
+        Direct Connect は「安定・高速・専用線」。VPNは「低コスト・暗号化・インターネット経由」
+      </div>
+    </div>
+
+    <h3>VPCエンドポイント</h3>
+    <p data-editable="31">プライベートサブネットのEC2がS3やDynamoDBにアクセスする際、インターネットを経由せずAWSネットワーク内で完結させる仕組み。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>種類</th><th>対象</th><th>特徴</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>ゲートウェイ型</strong></td><td data-editable="32">S3・DynamoDB</td><td data-editable="33">ルートテーブルに追記するだけ。無料</td></tr>
+          <tr><td><strong>インターフェース型（PrivateLink）</strong></td><td data-editable="34">その他ほぼ全サービス</td><td data-editable="35">ENIとしてサブネットに配置。有料</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="36">
+        <strong>試験ポイント</strong><br>
+        S3へのプライベートアクセス → <strong>ゲートウェイ型VPCエンドポイント</strong>（NATゲートウェイは不要）
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3.2 ELB ===== -->
+  <section id="elb">
+    <div class="section-header">
+      <span class="section-num">3.2</span>
+      <h2>Amazon ELB <span class="stars">★★★</span></h2>
+    </div>
+
+    <p data-editable="37">複数のEC2・コンテナ・Lambdaに対してリクエストを自動的に振り分けるロードバランサーサービス。AWSがスケーリング・可用性を管理するフルマネージド型。</p>
+
+    <pre>クライアント
+    ↓
+[ELB] ← 1つのエンドポイント（DNS名）
+    ├── EC2-A（AZ-a）
+    ├── EC2-B（AZ-c）
+    └── EC2-C（AZ-d）</pre>
+
+    <h3>ELBの3種類</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th></th><th>ALB</th><th>NLB</th><th>CLB</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>正式名</td><td data-editable="38">Application LB</td><td data-editable="39">Network LB</td><td data-editable="40">Classic LB</td></tr>
+          <tr><td>レイヤー</td><td data-editable="41"><strong>L7</strong>（HTTP/HTTPS）</td><td data-editable="42"><strong>L4</strong>（TCP/UDP）</td><td data-editable="43">L4/L7（旧世代）</td></tr>
+          <tr><td>ルーティング</td><td data-editable="44">パス・ホスト名・ヘッダーで振り分け</td><td data-editable="45">IPアドレス・ポートで振り分け</td><td data-editable="46">基本的な振り分けのみ</td></tr>
+          <tr><td>パフォーマンス</td><td data-editable="47">高い</td><td data-editable="48"><strong>超高速・超低レイテンシ</strong></td><td data-editable="49">低い（非推奨）</td></tr>
+          <tr><td>固定IP</td><td data-editable="50">不可（DNS名）</td><td data-editable="51"><strong>可能（Elastic IP割当可）</strong></td><td data-editable="52">不可</td></tr>
+          <tr><td>Lambda連携</td><td data-editable="53"><strong>対応</strong></td><td data-editable="54">非対応</td><td data-editable="55">非対応</td></tr>
+          <tr><td>用途</td><td data-editable="56">Webアプリ全般</td><td data-editable="57">ゲーム・IoT・金融系</td><td data-editable="58">レガシー移行時のみ</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body" data-editable="59">
+        <strong>試験ポイント</strong><br>
+        「URLパス（/api vs /static）で振り分けたい」→ <strong>ALB</strong><br>
+        「固定IPが必要・超低レイテンシ・TCP/UDP制御」→ <strong>NLB</strong><br>
+        「LambdaをHTTPエンドポイントとして公開したい」→ <strong>ALB</strong>
+      </div>
+    </div>
+
+    <h3>ALBのパスベースルーティング</h3>
+    <pre>リクエスト URL: https://example.com/api/users
+
+ALB ルールの例:
+  /api/*    → ターゲットグループA（APIサーバー群）
+  /static/  → ターゲットグループB（静的コンテンツサーバー群）
+  /admin/*  → ターゲットグループC（管理サーバー）
+  (default) → ターゲットグループD（フロントエンド）</pre>
+
+    <h3>スティッキーセッション</h3>
+    <p data-editable="60">同じクライアントのリクエストを常に同じEC2へ振り分ける機能。Cookieを使って実現。</p>
+    <div class="callout info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body" data-editable="61">
+        セッション情報をEC2のメモリに持つ古いアーキテクチャで必要になるが、<strong>ElastiCache（Redis）にセッションを移すのが推奨設計</strong>。
+      </div>
+    </div>
+
+    <h3>ヘルスチェック</h3>
+    <p data-editable="62">ELBは定期的に各EC2にリクエストを送り、正常なインスタンスのみにトラフィックを送る。不健全なインスタンスは自動でルーティング対象外になる。</p>
+  </section>
+
+  <!-- ===== 3.3 Route 53 ===== -->
+  <section id="route53">
+    <div class="section-header">
+      <span class="section-num">3.3</span>
+      <h2>Amazon Route 53 <span class="stars">★★★</span></h2>
+    </div>
+
+    <p data-editable="63">AWSのフルマネージドDNSサービス。ドメイン名（example.com）をIPアドレスやAWSリソースに変換する。AWSリソース（ELB・CloudFrontなど）との統合が特に強力。</p>
+
+    <h3>主要レコードタイプ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>レコード</th><th>役割</th><th>例</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>A</strong></td><td data-editable="64">ドメイン → IPv4アドレス</td><td data-editable="65">example.com → 203.0.113.1</td></tr>
+          <tr><td><strong>AAAA</strong></td><td data-editable="66">ドメイン → IPv6アドレス</td><td data-editable="67">—</td></tr>
+          <tr><td><strong>CNAME</strong></td><td data-editable="68">ドメイン → 別のドメイン名</td><td data-editable="69">www.example.com → example.com</td></tr>
+          <tr><td><strong>Alias（エイリアス）</strong></td><td data-editable="70">AWSリソースへの特殊なマッピング（Route 53独自）</td><td data-editable="71">example.com → ELBのDNS名。無料</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body" data-editable="72">
+        <strong>試験ポイント</strong><br>
+        CNAMEはルートドメインに使えない（example.com に CNAME は不可。www.example.com はOK）<br>
+        ルートドメインにAWSリソースを向けたい → <strong>Alias レコード</strong>
+      </div>
+    </div>
+
+    <h3>ルーティングポリシー</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ポリシー</th><th>動作</th><th>ユースケース</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>シンプル</strong></td><td data-editable="73">単純に1つのリソースを返す</td><td data-editable="74">1サーバー構成</td></tr>
+          <tr><td><strong>フェイルオーバー</strong></td><td data-editable="75">プライマリが死んだらセカンダリへ</td><td data-editable="76">DR（障害復旧）構成</td></tr>
+          <tr><td><strong>加重（Weighted）</strong></td><td data-editable="77">割合（%）で複数リソースに振り分け</td><td data-editable="78">A/Bテスト・段階的デプロイ</td></tr>
+          <tr><td><strong>レイテンシー</strong></td><td data-editable="79">最も応答が速いリージョンへ</td><td data-editable="80">グローバルアプリの遅延最小化</td></tr>
+          <tr><td><strong>地理的（Geolocation）</strong></td><td data-editable="81">クライアントの国・地域で振り分け</td><td data-editable="82">法規制・言語別コンテンツ</td></tr>
+          <tr><td><strong>地理的近接性（Geoproximity）</strong></td><td data-editable="83">クライアントの物理的距離で振り分け（バイアス調整可）</td><td data-editable="84">より細かい地域制御</td></tr>
+          <tr><td><strong>複数値回答（Multivalue）</strong></td><td data-editable="85">複数の正常なIPをランダムに返す</td><td data-editable="86">簡易的な負荷分散</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre>【フェイルオーバーの構成例】
+
+                        ヘルスチェック OK
+example.com ──→ Route 53 ──→ プライマリ（東京 ELB）
+                    │
+                    └─ プライマリ障害時 ──→ セカンダリ（大阪 ELB）</pre>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="87">
+        <strong>試験ポイントまとめ</strong><br>
+        「ユーザーの地域で日本語/英語を出し分けたい」→ <strong>地理的ルーティング</strong><br>
+        「新バージョンに10%だけトラフィックを流してテスト」→ <strong>加重ルーティング</strong><br>
+        「障害時に自動でバックアップサイトへ切り替え」→ <strong>フェイルオーバー + ヘルスチェック</strong><br>
+        「世界中のユーザーに最速レスポンスを返したい」→ <strong>レイテンシールーティング</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3.4 CloudFront / Global Accelerator ===== -->
+  <section id="cloudfront">
+    <div class="section-header">
+      <span class="section-num">3.4</span>
+      <h2>CloudFront / Global Accelerator <span class="stars">★★★</span></h2>
+    </div>
+
+    <h3>Amazon CloudFront</h3>
+    <p data-editable="88">AWSのCDN（コンテンツデリバリーネットワーク）サービス。世界中に配置されたエッジロケーションにコンテンツをキャッシュし、ユーザーの近くから高速に配信する。</p>
+
+    <pre>ユーザー（東京）
+    ↓  ← エッジロケーション（東京）にキャッシュがあれば即返答
+[CloudFront エッジ]
+    ↓  ← キャッシュがなければオリジンへ取得
+[オリジン] S3 / ALB / EC2 / API Gateway など</pre>
+
+    <h3>オリジン（配信元）の種類</h3>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">S3バケット</div>
+        <div class="card-body" data-editable="89">静的ファイル（HTML/CSS/JS/画像）の配信に最適</div>
+      </div>
+      <div class="card">
+        <div class="card-title">ALB / EC2</div>
+        <div class="card-body" data-editable="90">動的コンテンツ（APIレスポンスなど）</div>
+      </div>
+      <div class="card">
+        <div class="card-title">API Gateway</div>
+        <div class="card-body" data-editable="91">サーバーレスAPIの配信</div>
+      </div>
+      <div class="card">
+        <div class="card-title">カスタムオリジン</div>
+        <div class="card-body" data-editable="92">オンプレミスのHTTPサーバーなど</div>
+      </div>
+    </div>
+
+    <h3>セキュリティ機能</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>機能</th><th>内容</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>HTTPS対応</strong></td><td data-editable="93">ACM（AWS Certificate Manager）の証明書を無料でアタッチ可</td></tr>
+          <tr><td><strong>OAC（Origin Access Control）</strong></td><td data-editable="94">S3への直接アクセスを禁止し、CloudFront経由のみ許可</td></tr>
+          <tr><td><strong>WAF連携</strong></td><td data-editable="95">CloudFrontにWAFをアタッチしてSQLインジェクション・XSSを防御</td></tr>
+          <tr><td><strong>署名付きURL / Cookie</strong></td><td data-editable="96">特定ユーザーにのみコンテンツへのアクセスを許可（有料動画配信など）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="97">
+        <strong>試験ポイント</strong><br>
+        「S3の静的サイトをセキュアに配信」→ <strong>CloudFront + OAC</strong>（S3バケットポリシーでCloudFrontのみ許可）
+      </div>
+    </div>
+
+    <h3>AWS Global Accelerator</h3>
+    <p data-editable="98">ユーザーのトラフィックをAWSのグローバルネットワーク（バックボーン）に乗せて、最適なリージョンのエンドポイントへ高速ルーティングするサービス。</p>
+
+    <pre>ユーザー（ブラジル）
+    ↓
+[エッジロケーション] ← ここでAWSバックボーンに乗る（インターネットを経由しない）
+    ↓  AWSの専用ネットワーク
+[東京リージョン ALB] または [バージニア ALB]  ← 近い方・健全な方を選択</pre>
+
+    <h3>CloudFront vs Global Accelerator</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th></th><th>CloudFront</th><th>Global Accelerator</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>主な目的</td><td data-editable="99">コンテンツの<strong>キャッシュ配信</strong></td><td data-editable="100">トラフィックの<strong>高速ルーティング</strong></td></tr>
+          <tr><td>キャッシュ</td><td data-editable="101"><strong>あり</strong></td><td data-editable="102"><strong>なし</strong></td></tr>
+          <tr><td>対象プロトコル</td><td data-editable="103">HTTP/HTTPS</td><td data-editable="104">HTTP・<strong>TCP・UDP</strong></td></tr>
+          <tr><td>固定IP</td><td data-editable="105">なし（DNS名）</td><td data-editable="106"><strong>2つの静的Anycast IP</strong></td></tr>
+          <tr><td>向いている用途</td><td data-editable="107">Webサイト・API・動画配信</td><td data-editable="108">ゲーム・IoT・VoIP・グローバルALB</td></tr>
+          <tr><td>フェイルオーバー</td><td data-editable="109">オリジン切り替え</td><td data-editable="110"><strong>リージョン間の自動フェイルオーバー</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body" data-editable="111">
+        <strong>試験ポイントまとめ</strong><br>
+        「静的コンテンツをキャッシュして高速配信」→ <strong>CloudFront</strong><br>
+        「TCPアプリをグローバルに高速化・固定IPが必要」→ <strong>Global Accelerator</strong><br>
+        「マルチリージョン構成でフェイルオーバーも自動化したい」→ <strong>Global Accelerator</strong>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER NAV -->
+<div class="footer-nav">
+  <a href="day02.html" class="nav-btn">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    前の授業: ストレージ
+  </a>
+  <a href="day04.html" class="nav-btn">
+    次の授業: データベース
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </a>
+</div>
+
+<div class="edit-toast" id="editToast"></div>
+
+<script>
+(function () {
+  const PAGE_KEY = 'day03_edits';
+  const SELECTORS = 'p, .card-body, .callout-body, td';
+  let editables = [];
+
+  function initEditables() {
+    editables = Array.from(document.querySelectorAll(SELECTORS));
+    editables.forEach((el, i) => el.setAttribute('data-editable', i));
+  }
+
+  function saveToLocalStorage() {
+    const map = {};
+    editables.forEach((el, i) => { map[i] = el.innerHTML; });
+    localStorage.setItem(PAGE_KEY, JSON.stringify(map));
+  }
+
+  function loadFromLocalStorage() {
+    const raw = localStorage.getItem(PAGE_KEY);
+    if (!raw) return;
+    try {
+      const map = JSON.parse(raw);
+      editables.forEach((el, i) => {
+        if (map[i] !== undefined) el.innerHTML = map[i];
+      });
+    } catch (e) {}
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('editToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  window.toggleEditMode = function () {
+    const body = document.body;
+    const btn = document.getElementById('editToggle');
+    const isEdit = body.classList.toggle('edit-mode');
+    editables.forEach(el => { el.contentEditable = isEdit ? 'true' : 'false'; });
+    btn.classList.toggle('active', isEdit);
+    btn.childNodes.forEach(n => {
+      if (n.nodeType === Node.TEXT_NODE) n.textContent = isEdit ? ' 完了' : ' 編集';
+    });
+    if (isEdit) {
+      showToast('編集モード ON — クリックして編集できます');
+    } else {
+      saveToLocalStorage();
+      showToast('一時保存しました（ファイル保存は「ファイル保存」ボタン）');
+    }
+  };
+
+  window.saveToFile = async function () {
+    if (document.body.classList.contains('edit-mode')) toggleEditMode();
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    clone.classList.remove('edit-mode');
+    const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+    if ('showSaveFilePicker' in window) {
+      try {
+        const suggestedName = location.pathname.split('/').pop() || 'day03.html';
+        const handle = await window.showSaveFilePicker({
+          suggestedName,
+          types: [{ description: 'HTML File', accept: { 'text/html': ['.html'] } }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(html);
+        await writable.close();
+        localStorage.removeItem(PAGE_KEY);
+        showToast('ファイルに保存しました ✓');
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+    }
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = location.pathname.split('/').pop() || 'day03.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('ダウンロードしました（元のファイルと差し替えてください）');
+  };
+
+  window.resetEdits = function () {
+    if (!confirm('編集内容をすべてリセットしますか？')) return;
+    localStorage.removeItem(PAGE_KEY);
+    location.reload();
+  };
+
+  initEditables();
+  loadFromLocalStorage();
+})();
+</script>
+
+</body></html>
